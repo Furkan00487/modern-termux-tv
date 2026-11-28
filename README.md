@@ -148,7 +148,7 @@ MirBSD Korn Shell (`mksh_59c-5`) bundled inside the bootstrap and configured as 
 Modern Termux TV requires **Android 7.0 or later (`minSdk 24`)** and ships split APKs for **`arm64-v8a`** (64-bit) and **`armeabi-v7a`** (32-bit, widely used on Android TV devices).
 
 1. Navigate to the [latest release](https://github.com/Furkan00487/modern-termux-tv/releases/latest).
-2. Download the APK matching your device ABI (check via `adb shell getprop ro.product.cpu.abi`: `..._arm64-v8a.apk` or `..._armeabi-v7a.apk`) and its corresponding `..._sha256sums` file.
+2. Download the APK matching your device ABI (check via `adb shell getprop ro.product.cpu.abi`: `..._arm64-v8a.apk` or `..._armeabi-v7a.apk`) and its corresponding `..._sha256sums.txt` file.
 3. [Verify the download integrity](#verifying-a-download), then install the APK on your device.
 
 ### Compatibility with Other Termux Builds
@@ -167,7 +167,7 @@ To switch to Modern Termux:
 Check the SHA-256 checksum from the directory containing both files:
 
 ```bash
-sha256sum --ignore-missing -c termux-app_<version>-apt-android-7-github-release_sha256sums
+sha256sum --ignore-missing -c termux-app_<version>-apt-android-7-github-release_sha256sums.txt
 ```
 
 Verify the APK signature with `apksigner` (from the Android SDK build tools or the Termux `apksigner` package):

@@ -148,7 +148,7 @@ Bootstrap içerisine gömülü MirBSD Korn Shell (`mksh_59c-5`) kabuğu; varsay�
 Modern Termux TV, **Android 7.0 veya daha yeni (`minSdk 24`)** bir sürüm gerektirir ve hem **`arm64-v8a`** (64-bit) hem de **`armeabi-v7a`** (32-bit, Android TV cihazlarda yaygın) mimarileri için split APK sunar.
 
 1. [En Son Sürümler (Releases)](https://github.com/Furkan00487/modern-termux-tv/releases/latest) sayfasını açın.
-2. Cihazınıza uygun APK dosyasını (emin değilseniz `adb shell getprop ro.product.cpu.abi`: `..._arm64-v8a.apk` veya `..._armeabi-v7a.apk`) ve ilgili `..._sha256sums` dosyasını indirin.
+2. Cihazınıza uygun APK dosyasını (emin değilseniz `adb shell getprop ro.product.cpu.abi`: `..._arm64-v8a.apk` veya `..._armeabi-v7a.apk`) ve ilgili `..._sha256sums.txt` dosyasını indirin.
 3. [İndirmeyi doğrulayın](#indirilen-dosyayı-doğrulama) ve APK dosyasını kurun.
 
 ### Diğer Termux Sürümleriyle Uyumluluk
@@ -167,7 +167,7 @@ Geçiş yapmak için:
 Dosyaların bulunduğu dizinde SHA-256 sağlama toplamını kontrol edin:
 
 ```bash
-sha256sum --ignore-missing -c termux-app_<surum>-apt-android-7-github-release_sha256sums
+sha256sum --ignore-missing -c termux-app_<surum>-apt-android-7-github-release_sha256sums.txt
 ```
 
 APK imzasını `apksigner` ile kontrol edin:
