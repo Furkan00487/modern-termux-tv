@@ -1,12 +1,19 @@
 package com.termux.app.tv
 
 import android.content.Context
+import android.os.Build
+import com.termux.BuildConfig
 import com.termux.R
 import com.termux.app.ExitKillPolicy
+import com.termux.shared.android.AndroidUtils
 import com.termux.shared.android.PackageUtils
+import com.termux.shared.android.SELinuxUtils
+import com.termux.shared.interact.ShareUtils
 import com.termux.shared.logger.Logger
+import com.termux.shared.termux.TermuxBootstrap
 import com.termux.shared.termux.TermuxConstants
 import com.termux.shared.termux.TermuxUtils
+import com.termux.shared.termux.file.TermuxFileUtils
 import com.termux.shared.termux.settings.preferences.TermuxAPIAppSharedPreferences
 import com.termux.shared.termux.settings.preferences.TermuxAppSharedPreferences
 import com.termux.shared.termux.settings.preferences.TermuxFloatAppSharedPreferences
@@ -242,5 +249,109 @@ object TvPreferencesStore {
             else -> "Session"
         }
         return "[${index + 1}] $label"
+    }
+
+    fun siblingModernTermuxRepos(): List<Pair<String, String>> = listOf(
+        TermuxConstants.MODERN_TERMUX_STANDARD_APP_NAME to TermuxConstants.MODERN_TERMUX_STANDARD_GITHUB_REPO_URL,
+        TermuxConstants.MODERN_TERMUX_ADVANCED_APP_NAME to TermuxConstants.MODERN_TERMUX_ADVANCED_GITHUB_REPO_URL,
+        TermuxConstants.MODERN_TERMUX_TV_APP_NAME to TermuxConstants.MODERN_TERMUX_TV_GITHUB_REPO_URL,
+        TermuxConstants.MODERN_TERMUX_MOTD_APP_NAME to TermuxConstants.MODERN_TERMUX_MOTD_GITHUB_REPO_URL
+    ).filterNot { (_, url) ->
+        url == TermuxConstants.MODERN_TERMUX_GITHUB_REPO_URL
+    }
+
+    fun loadAboutInfo(context: Context): TvAboutInfo {
+        val sha256 = runCatching {
+            PackageUtils.getSigningCertificateSHA256DigestForPackage(context)
+        }.getOrNull().orEmpty().ifBlank { "unknown" }
+
+        val versionName = runCatching {
+            PackageUtils.getVersionNameForPackage(context)
+        }.getOrNull()?.takeIf { it.isNotBlank() } ?: BuildConfig.VERSION_NAME
+
+        val versionCode = runCatching {
+            PackageUtils.getVersionCodeForPackage(context)?.toString()
+        }.getOrNull()?.takeIf { it.isNotBlank() } ?: BuildConfig.VERSION_CODE.toString()
+
+        val packageName = runCatching {
+            PackageUtils.getPackageNameForPackage(context)
+        }.getOrNull()?.takeIf { it.isNotBlank() } ?: context.packageName
+
+        val uid = runCatching {
+            PackageUtils.getUidForPackage(context).toString()
+        }.getOrNull() ?: android.os.Process.myUid().toString()
+
+        val targetSdk = runCatching {
+            PackageUtils.getTargetSDKForPackage(context).toString()
+        }.getOrNull() ?: context.applicationInfo?.targetSdkVersion?.toString().orEmpty()
+
+        val debuggable = runCatching {
+            PackageUtils.isAppForPackageADebuggableBuild(context)
+        }.getOrDefault(BuildConfig.DEBUG)
+
+        val apkRelease = runCatching {
+            TermuxUtils.getAPKRelease(sha256)
+        }.getOrNull().orEmpty().ifBlank { "unknown" }
+
+        val seContext = runCatching {
+            SELinuxUtils.getContext()
+        }.getOrNull()?.takeIf { it.isNotBlank() } ?: "unknown"
+
+        val abis = Build.SUPPORTED_ABIS?.filterNotNull().orEmpty()
+        val manufacturer = Build.MANUFACTURER?.trim().orEmpty()
+        val model = Build.MODEL?.trim().orEmpty()
+        val deviceModel = when {
+            manufacturer.isNotEmpty() && model.startsWith(manufacturer, ignoreCase = true) -> model
+            manufacturer.isNotEmpty() && model.isNotEmpty() -> "$manufacturer $model"
+            model.isNotEmpty() -> model
+            else -> Build.DEVICE?.trim().orEmpty().ifEmpty { "Android TV" }
+        }
+
+        val androidRelease = Build.VERSION.RELEASE?.trim().orEmpty().ifEmpty { Build.VERSION.SDK_INT.toString() }
+        val securityPatch = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            Build.VERSION.SECURITY_PATCH?.trim()?.takeIf { it.isNotEmpty() }
+        } else {
+            null
+        }
+
+        val filesDirWarning = runCatching {
+            TermuxFileUtils.isTermuxFilesDirectoryAccessible(context, false, false)?.message
+        }.getOrNull()?.takeIf { it.isNotBlank() }
+
+        val markdownReport = runCatching {
+            StringBuilder().apply {
+                append(TermuxUtils.getAppInfoMarkdownString(context, TermuxUtils.AppInfoMode.TERMUX_AND_PLUGIN_PACKAGES))
+                append("\n\n").append(AndroidUtils.getDeviceInfoMarkdownString(context, true))
+                append("\n\n").append(TermuxUtils.getImportantLinksMarkdownString(context))
+            }.toString()
+        }.getOrElse {
+            "${TermuxConstants.MODERN_TERMUX_VARIANT_NAME} v$versionName ($versionCode)"
+        }
+
+        return TvAboutInfo(
+            variantName = TermuxConstants.MODERN_TERMUX_VARIANT_NAME,
+            versionName = versionName,
+            versionCode = versionCode,
+            packageName = packageName,
+            packageVariant = TermuxBootstrap.TERMUX_APP_PACKAGE_VARIANT?.getName() ?: "unknown",
+            packageManager = TermuxBootstrap.TERMUX_APP_PACKAGE_MANAGER?.getName() ?: "unknown",
+            uid = uid,
+            targetSdk = targetSdk,
+            debuggable = debuggable,
+            apkRelease = apkRelease,
+            signingSha256 = sha256,
+            seContext = seContext,
+            deviceModel = deviceModel,
+            androidVersion = "Android $androidRelease (API ${Build.VERSION.SDK_INT})",
+            securityPatch = securityPatch,
+            abiList = abis.joinToString(", ").ifEmpty { "unknown" },
+            primaryAbi = abis.firstOrNull() ?: "unknown",
+            filesDirWarning = filesDirWarning,
+            markdownReport = markdownReport
+        )
+    }
+
+    fun openExternalUrl(context: Context, url: String) {
+        ShareUtils.openUrl(context, url)
     }
 }

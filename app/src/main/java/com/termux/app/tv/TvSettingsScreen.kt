@@ -1,7 +1,8 @@
 package com.termux.app.tv
 
 import android.content.Context
-import android.os.Environment
+import android.os.Handler
+import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -18,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -36,7 +36,6 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -47,6 +46,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.tv.material3.Button
 import androidx.tv.material3.Icon
 import androidx.tv.material3.IconButton
@@ -59,14 +60,6 @@ import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Switch
 import androidx.tv.material3.Text
 import com.termux.R
-import com.termux.app.models.UserAction
-import com.termux.shared.activities.ReportActivity
-import com.termux.shared.android.AndroidUtils
-import com.termux.shared.file.FileUtils
-import com.termux.shared.interact.ShareUtils
-import com.termux.shared.models.ReportInfo
-import com.termux.shared.termux.TermuxConstants
-import com.termux.shared.termux.TermuxUtils
 import com.termux.shared.termux.settings.preferences.TermuxAPIAppSharedPreferences
 import com.termux.shared.termux.settings.preferences.TermuxAppSharedPreferences
 import com.termux.shared.termux.settings.preferences.TermuxFloatAppSharedPreferences
@@ -104,8 +97,20 @@ fun TvSettingsScreen(onBack: () -> Unit) {
     }
     var refreshRevision by remember { mutableIntStateOf(0) }
     var activePicker by remember { mutableStateOf<ActiveLogLevelPicker?>(null) }
+    var showSystemReport by remember { mutableStateOf(false) }
+    var activeWebPage by remember { mutableStateOf<TvWebPage?>(null) }
+    var aboutInfo by remember { mutableStateOf<TvAboutInfo?>(null) }
+
+    val mainHandler = remember { Handler(Looper.getMainLooper()) }
+    LaunchedEffect(context) {
+        thread(start = true) {
+            val loaded = TvPreferencesStore.loadAboutInfo(context)
+            mainHandler.post { aboutInfo = loaded }
+        }
+    }
 
     val initialRailFocus = remember { FocusRequester() }
+    val rightPaneFocus = remember(selectedSection) { FocusRequester() }
     LaunchedEffect(Unit) {
         initialRailFocus.requestFocus()
     }
@@ -118,10 +123,11 @@ fun TvSettingsScreen(onBack: () -> Unit) {
                 if (event.type == KeyEventType.KeyUp &&
                     (event.key == Key.Back || event.key == Key.Escape)
                 ) {
-                    if (activePicker != null) {
-                        activePicker = null
-                    } else {
-                        onBack()
+                    when {
+                        activeWebPage != null -> activeWebPage = null
+                        showSystemReport -> showSystemReport = false
+                        activePicker != null -> activePicker = null
+                        else -> onBack()
                     }
                     true
                 } else {
@@ -139,7 +145,21 @@ fun TvSettingsScreen(onBack: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                IconButton(onClick = onBack) {
+                IconButton(
+                    onClick = onBack,
+                    modifier = Modifier.onPreviewKeyEvent { event ->
+                        when (event.key) {
+                            Key.DirectionRight -> {
+                                if (event.type == KeyEventType.KeyDown) {
+                                    runCatching { rightPaneFocus.requestFocus() }
+                                }
+                                true
+                            }
+                            Key.DirectionLeft, Key.DirectionUp -> true
+                            else -> false
+                        }
+                    }
+                ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = stringResource(R.string.action_cancel)
@@ -161,16 +181,24 @@ fun TvSettingsScreen(onBack: () -> Unit) {
                 LazyColumn(
                     modifier = Modifier
                         .width(300.dp)
-                        .fillMaxHeight()
-                        .focusRestorer(),
+                        .fillMaxHeight(),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     itemsIndexed(categories, key = { _, item -> item.section.name }) { idx, item ->
-                        val mod = if (idx == 0) {
-                            Modifier.focusRequester(initialRailFocus)
-                        } else {
-                            Modifier
-                        }
+                        val mod = Modifier
+                            .let {
+                                if (idx == 0) it.focusRequester(initialRailFocus) else it
+                            }
+                            .onPreviewKeyEvent { event ->
+                                if (event.key == Key.DirectionRight) {
+                                    if (event.type == KeyEventType.KeyDown) {
+                                        runCatching { rightPaneFocus.requestFocus() }
+                                    }
+                                    true
+                                } else {
+                                    false
+                                }
+                            }
                         ListItem(
                             selected = selectedSection == item.section,
                             onClick = { selectedSection = item.section },
@@ -239,7 +267,8 @@ fun TvSettingsScreen(onBack: () -> Unit) {
                                         )
                                         refreshRevision++
                                     }
-                                }
+                                },
+                                firstFocusRequester = rightPaneFocus
                             )
                         }
 
@@ -264,7 +293,8 @@ fun TvSettingsScreen(onBack: () -> Unit) {
                                         )
                                         refreshRevision++
                                     }
-                                }
+                                },
+                                firstFocusRequester = rightPaneFocus
                             )
                         }
 
@@ -289,7 +319,8 @@ fun TvSettingsScreen(onBack: () -> Unit) {
                                         )
                                         refreshRevision++
                                     }
-                                }
+                                },
+                                firstFocusRequester = rightPaneFocus
                             )
                         }
 
@@ -311,17 +342,24 @@ fun TvSettingsScreen(onBack: () -> Unit) {
                                     }
                                 },
                                 toggles = emptyList(),
-                                onToggle = {}
+                                onToggle = {},
+                                firstFocusRequester = rightPaneFocus
                             )
                         }
 
                         SettingsSection.ABOUT -> {
-                            AboutPane(
+                            TvAboutPane(
+                                aboutInfo = aboutInfo,
                                 showDonate = showDonate,
-                                onOpenReport = { launchAboutReport(context) },
-                                onOpenDonate = {
-                                    ShareUtils.openUrl(context, TermuxConstants.TERMUX_DONATE_URL)
-                                }
+                                onOpenReportOverlay = { showSystemReport = true },
+                                onOpenUrl = { title, url ->
+                                    if (url.startsWith("http://") || url.startsWith("https://")) {
+                                        activeWebPage = TvWebPage(title = title, url = url)
+                                    } else {
+                                        TvPreferencesStore.openExternalUrl(context, url)
+                                    }
+                                },
+                                reportButtonFocus = rightPaneFocus
                             )
                         }
                     }
@@ -341,29 +379,51 @@ fun TvSettingsScreen(onBack: () -> Unit) {
                 onDismiss = { activePicker = null }
             )
         }
+
+        if (showSystemReport) {
+            TvSystemReportOverlay(
+                aboutInfo = aboutInfo,
+                onDismiss = { showSystemReport = false }
+            )
+        }
+
+        val webPage = activeWebPage
+        if (webPage != null) {
+            TvWebViewerOverlay(
+                initialTitle = webPage.title,
+                initialUrl = webPage.url,
+                onClose = { activeWebPage = null },
+                onOpenInBrowser = { targetUrl ->
+                    TvPreferencesStore.openExternalUrl(context, targetUrl)
+                }
+            )
+        }
     }
 }
 
-@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun SettingsToggleAndPickerPane(
     currentLogLevelLabel: String?,
     onOpenLogLevel: (() -> Unit)?,
     toggles: List<ToggleSettingState>,
-    onToggle: (ToggleSettingState) -> Unit
+    onToggle: (ToggleSettingState) -> Unit,
+    firstFocusRequester: FocusRequester? = null
 ) {
+    val hasLogLevelItem = currentLogLevelLabel != null && onOpenLogLevel != null
     LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .focusRestorer(),
+        modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        if (currentLogLevelLabel != null && onOpenLogLevel != null) {
+        if (hasLogLevelItem) {
             item(key = "log_level") {
                 ListItem(
                     selected = false,
-                    onClick = onOpenLogLevel,
-                    modifier = Modifier.widthIn(max = 600.dp),
+                    onClick = onOpenLogLevel!!,
+                    modifier = Modifier
+                        .widthIn(max = 600.dp)
+                        .let {
+                            if (firstFocusRequester != null) it.focusRequester(firstFocusRequester) else it
+                        },
                     colors = ListItemDefaults.colors(
                         containerColor = MaterialTheme.colorScheme.surface,
                         contentColor = MaterialTheme.colorScheme.onSurface
@@ -373,7 +433,7 @@ private fun SettingsToggleAndPickerPane(
                     },
                     supportingContent = {
                         Text(
-                            text = currentLogLevelLabel,
+                            text = currentLogLevelLabel!!,
                             style = MaterialTheme.typography.bodyMedium
                         )
                     },
@@ -387,11 +447,19 @@ private fun SettingsToggleAndPickerPane(
             }
         }
 
-        items(toggles, key = { it.key }) { toggle ->
+        itemsIndexed(toggles, key = { _, item -> item.key }) { idx, toggle ->
             ListItem(
                 selected = toggle.checked,
                 onClick = { onToggle(toggle) },
-                modifier = Modifier.widthIn(max = 600.dp),
+                modifier = Modifier
+                    .widthIn(max = 600.dp)
+                    .let {
+                        if (!hasLogLevelItem && idx == 0 && firstFocusRequester != null) {
+                            it.focusRequester(firstFocusRequester)
+                        } else {
+                            it
+                        }
+                    },
                 colors = ListItemDefaults.colors(
                     containerColor = MaterialTheme.colorScheme.surface,
                     contentColor = MaterialTheme.colorScheme.onSurface
@@ -416,47 +484,6 @@ private fun SettingsToggleAndPickerPane(
     }
 }
 
-@Composable
-private fun AboutPane(
-    showDonate: Boolean,
-    onOpenReport: () -> Unit,
-    onOpenDonate: () -> Unit
-) {
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        colors = SurfaceDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.onSurface
-        ),
-        modifier = Modifier.widthIn(max = 600.dp)
-    ) {
-        Column(
-            modifier = Modifier.padding(28.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.about_preference_title),
-                style = MaterialTheme.typography.titleLarge
-            )
-            Text(
-                text = stringResource(R.string.tv_settings_about_description),
-                style = MaterialTheme.typography.bodyLarge
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Button(onClick = onOpenReport) {
-                    Text(text = stringResource(R.string.tv_settings_open_report))
-                }
-                if (showDonate) {
-                    OutlinedButton(onClick = onOpenDonate) {
-                        Text(text = stringResource(R.string.donate_preference_title))
-                    }
-                }
-            }
-        }
-    }
-}
-
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun LogLevelPickerOverlay(
@@ -470,65 +497,69 @@ private fun LogLevelPickerOverlay(
         selectedFocus.requestFocus()
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color(0xCC000000))
-            .padding(48.dp),
-        contentAlignment = Alignment.Center
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        Surface(
-            shape = RoundedCornerShape(20.dp),
-            colors = SurfaceDefaults.colors(
-                containerColor = MaterialTheme.colorScheme.surface,
-                contentColor = MaterialTheme.colorScheme.onSurface
-            ),
-            tonalElevation = 8.dp,
-            modifier = Modifier.widthIn(max = 520.dp)
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color(0xCC000000))
+                .padding(48.dp),
+            contentAlignment = Alignment.Center
         ) {
-            Column(
-                modifier = Modifier.padding(28.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                colors = SurfaceDefaults.colors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                ),
+                tonalElevation = 8.dp,
+                modifier = Modifier.widthIn(max = 520.dp)
             ) {
-                Text(
-                    text = stringResource(R.string.tv_settings_choose_value),
-                    style = MaterialTheme.typography.titleLarge
-                )
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(320.dp)
-                        .focusRestorer(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                Column(
+                    modifier = Modifier.padding(28.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    itemsIndexed(options, key = { _, option -> option.value }) { index, option ->
-                        val isSelected = option.value == selectedValue
-                        val itemMod = if (isSelected || (options.none { it.value == selectedValue } && index == 0)) {
-                            Modifier.focusRequester(selectedFocus)
-                        } else {
-                            Modifier
-                        }
-                        ListItem(
-                            selected = isSelected,
-                            onClick = {
-                                val parsed = option.value.toIntOrNull()
-                                if (parsed != null) onSelect(parsed)
-                            },
-                            modifier = itemMod,
-                            colors = ListItemDefaults.colors(
-                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                contentColor = MaterialTheme.colorScheme.onSurface,
-                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                selectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                            ),
-                            headlineContent = {
-                                Text(text = option.label)
+                    Text(
+                        text = stringResource(R.string.tv_settings_choose_value),
+                        style = MaterialTheme.typography.titleLarge
+                    )
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(320.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        itemsIndexed(options, key = { _, option -> option.value }) { index, option ->
+                            val isSelected = option.value == selectedValue
+                            val itemMod = if (isSelected || (options.none { it.value == selectedValue } && index == 0)) {
+                                Modifier.focusRequester(selectedFocus)
+                            } else {
+                                Modifier
                             }
-                        )
+                            ListItem(
+                                selected = isSelected,
+                                onClick = {
+                                    val parsed = option.value.toIntOrNull()
+                                    if (parsed != null) onSelect(parsed)
+                                },
+                                modifier = itemMod,
+                                colors = ListItemDefaults.colors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                    contentColor = MaterialTheme.colorScheme.onSurface,
+                                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    selectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                ),
+                                headlineContent = {
+                                    Text(text = option.label)
+                                }
+                            )
+                        }
                     }
-                }
-                OutlinedButton(onClick = onDismiss) {
-                    Text(text = stringResource(R.string.action_cancel))
+                    OutlinedButton(onClick = onDismiss) {
+                        Text(text = stringResource(R.string.action_cancel))
+                    }
                 }
             }
         }
@@ -552,38 +583,5 @@ private fun writeAddonLogLevel(context: Context, section: SettingsSection, level
         SettingsSection.ADDON_TASKER -> TermuxTaskerAppSharedPreferences.build(context, false)?.setLogLevel(context, level, true)
         SettingsSection.ADDON_WIDGET -> TermuxWidgetAppSharedPreferences.build(context, false)?.setLogLevel(context, level, true)
         else -> Unit
-    }
-}
-
-private fun launchAboutReport(context: Context) {
-    thread {
-        val title = context.getString(R.string.about_preference_title)
-        val aboutString = StringBuilder()
-        aboutString.append(
-            TermuxUtils.getAppInfoMarkdownString(
-                context,
-                TermuxUtils.AppInfoMode.TERMUX_AND_PLUGIN_PACKAGES
-            )
-        )
-        aboutString.append("\n\n").append(AndroidUtils.getDeviceInfoMarkdownString(context, true))
-        aboutString.append("\n\n").append(TermuxUtils.getImportantLinksMarkdownString(context))
-
-        val userActionName = UserAction.ABOUT.getName()
-        val reportInfo = ReportInfo(
-            userActionName,
-            TermuxConstants.TERMUX_APP.TERMUX_SETTINGS_ACTIVITY_NAME,
-            title
-        )
-        reportInfo.setReportString(aboutString.toString())
-        reportInfo.setReportSaveFileLabelAndPath(
-            userActionName,
-            Environment.getExternalStorageDirectory().toString() + "/" +
-                FileUtils.sanitizeFileName(
-                    TermuxConstants.TERMUX_APP_NAME + "-" + userActionName + ".log",
-                    true,
-                    true
-                )
-        )
-        ReportActivity.startReportActivity(context, reportInfo)
     }
 }
