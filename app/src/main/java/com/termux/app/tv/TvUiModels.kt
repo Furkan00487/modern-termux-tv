@@ -54,24 +54,4 @@ data class TvWebPage(
     val url: String
 )
 
-data class TvAboutInfo(
-    val variantName: String,
-    val versionName: String,
-    val versionCode: String,
-    val packageName: String,
-    val packageVariant: String,
-    val packageManager: String,
-    val uid: String,
-    val targetSdk: String,
-    val debuggable: Boolean,
-    val apkRelease: String,
-    val signingSha256: String,
-    val seContext: String,
-    val deviceModel: String,
-    val androidVersion: String,
-    val securityPatch: String?,
-    val abiList: String,
-    val primaryAbi: String,
-    val filesDirWarning: String?,
-    val markdownReport: String
-)
+typealias TvAboutInfo = com.termux.shared.termux.TermuxAboutInfo

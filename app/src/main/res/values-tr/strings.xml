@@ -148,16 +148,9 @@
     <!-- Termux Settings -->
     <string name="title_activity_termux_settings">&TERMUX_APP_NAME; Ayarları</string>
 
-    <!-- Termux App Preferences -->
-    <string name="termux_preferences_title">&TERMUX_APP_NAME;</string>
-    <string name="termux_preferences_summary">&TERMUX_APP_NAME; uygulaması için tercihler</string>
-
         <!-- Debugging Preferences -->
         <string name="termux_debugging_preferences_title">Hata Ayıklama</string>
         <string name="termux_debugging_preferences_summary">Hata ayıklama tercihleri</string>
-
-            <!-- Logging Category -->
-            <string name="termux_logging_header">Günlük Kaydı (Logging)</string>
 
                 <!-- Log Level -->
                 <string name="termux_log_level_title">Günlük Düzeyi</string>
@@ -183,9 +176,6 @@
         <string name="termux_terminal_io_preferences_title">Terminal Giriş / Çıkış (G/Ç)</string>
         <string name="termux_terminal_io_preferences_summary">Terminal G/Ç tercihleri</string>
 
-            <!-- Keyboard Category -->
-            <string name="termux_keyboard_header">Klavye</string>
-
                 <!-- Soft Keyboard -->
                 <string name="termux_soft_keyboard_enabled_title">Sanal Klavye Etkin</string>
                 <string name="termux_soft_keyboard_enabled_off">Sanal klavye devre dışı bırakılır.</string>
@@ -200,9 +190,6 @@
         <!-- Terminal View Preferences -->
         <string name="termux_terminal_view_preferences_title">Terminal Görünümü</string>
         <string name="termux_terminal_view_preferences_summary">Terminal görünümü tercihleri</string>
-
-            <!-- View Category -->
-            <string name="termux_terminal_view_view_header">Görünüm</string>
 
                 <!-- Terminal View Margin Adjustment -->
                 <string name="termux_terminal_view_terminal_margin_adjustment_title">Terminal Kenar Boşluğu Ayarı</string>
@@ -240,9 +227,6 @@
     <!-- About Preference -->
     <string name="about_preference_title">Hakkında</string>
 
-    <!-- Donate Preference -->
-    <string name="donate_preference_title">Bağış Yap</string>
-
     <!-- Multi-line Paste Dialog -->
     <string name="title_multiline_paste">Çok Satırlı Yapıştırma</string>
     <string name="msg_multiline_paste">Terminale %1$d satır metin yapıştırılıyor:</string>
@@ -256,7 +240,6 @@
     <string name="action_ok">Tamam</string>
     <string name="action_dont_show_again">Bir daha gösterme</string>
 
-    <string name="termux_tv_power_header">TV ve Bellek Yönetimi</string>
     <string name="termux_exit_kill_process_title">Çıkışta işlemi anında sonlandır</string>
     <string name="termux_exit_kill_process_on">Uygulamadan çıkıldığında veya arka plana geçildiğinde Termux işlemi anında sonlandırılır. (Android TV varsayılanı)</string>
     <string name="termux_exit_kill_process_off">Uygulamadan çıkıldığında arka plan oturumları açık kalır.</string>
@@ -297,6 +280,8 @@
     <string name="tv_settings_about_group_upstream">Orijinal Termux (Upstream) ve belgeler</string>
     <string name="tv_settings_about_docs_title">Termux Docs (Upstream)</string>
     <string name="tv_settings_about_docs_summary">Resmi upstream belgeleri (termux.dev/docs)</string>
+    <string name="tv_settings_about_legacy_wiki_title">Termux Wiki (Kullanımdan Kaldırıldı)</string>
+    <string name="tv_settings_about_legacy_wiki_summary">Eski wiki.termux.com sayfaları (upstream tarafından kullanımdan kaldırıldı; Termux Docs önerilir)</string>
     <string name="tv_settings_about_packages_wiki_title">Termux Packages Wiki (Upstream)</string>
     <string name="tv_settings_about_packages_wiki_summary">Paket yönetimi ve derleme rehberleri (GitHub Wiki)</string>
     <string name="tv_settings_about_upstream_title">Termux Uygulaması (Upstream)</string>

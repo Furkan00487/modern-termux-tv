@@ -1,11 +1,11 @@
 package com.termux.app.tv
 
 import android.content.Context
-import android.os.Handler
-import android.os.Looper
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,10 +31,12 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
@@ -43,6 +45,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -65,7 +68,9 @@ import com.termux.shared.termux.settings.preferences.TermuxAppSharedPreferences
 import com.termux.shared.termux.settings.preferences.TermuxFloatAppSharedPreferences
 import com.termux.shared.termux.settings.preferences.TermuxTaskerAppSharedPreferences
 import com.termux.shared.termux.settings.preferences.TermuxWidgetAppSharedPreferences
-import kotlin.concurrent.thread
+import com.termux.shared.webkit.TermuxWebViewHelper
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private data class ActiveLogLevelPicker(
     val currentLevel: Int,
@@ -101,18 +106,21 @@ fun TvSettingsScreen(onBack: () -> Unit) {
     var activeWebPage by remember { mutableStateOf<TvWebPage?>(null) }
     var aboutInfo by remember { mutableStateOf<TvAboutInfo?>(null) }
 
-    val mainHandler = remember { Handler(Looper.getMainLooper()) }
     LaunchedEffect(context) {
-        thread(start = true) {
-            val loaded = TvPreferencesStore.loadAboutInfo(context)
-            mainHandler.post { aboutInfo = loaded }
+        aboutInfo = withContext(Dispatchers.IO) {
+            TvPreferencesStore.loadAboutInfo(context)
         }
     }
 
     val initialRailFocus = remember { FocusRequester() }
     val rightPaneFocus = remember(selectedSection) { FocusRequester() }
     LaunchedEffect(Unit) {
-        initialRailFocus.requestFocus()
+        withFrameNanos { }
+        runCatching { initialRailFocus.requestFocus() }
+    }
+
+    BackHandler(enabled = activePicker == null && !showSystemReport && activeWebPage == null) {
+        onBack()
     }
 
     Box(
@@ -120,18 +128,14 @@ fun TvSettingsScreen(onBack: () -> Unit) {
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .onPreviewKeyEvent { event ->
-                if (event.type == KeyEventType.KeyUp &&
-                    (event.key == Key.Back || event.key == Key.Escape)
-                ) {
-                    when {
-                        activeWebPage != null -> activeWebPage = null
-                        showSystemReport -> showSystemReport = false
-                        activePicker != null -> activePicker = null
-                        else -> onBack()
+                val isBackKey = event.key == Key.Back || event.key == Key.Escape
+                when {
+                    isBackKey && event.type == KeyEventType.KeyDown -> true
+                    isBackKey && event.type == KeyEventType.KeyUp -> {
+                        onBack()
+                        true
                     }
-                    true
-                } else {
-                    false
+                    else -> false
                 }
             }
     ) {
@@ -199,6 +203,7 @@ fun TvSettingsScreen(onBack: () -> Unit) {
                                     false
                                 }
                             }
+                            .testTag("tv_settings_category_${item.section.name}")
                         ListItem(
                             selected = selectedSection == item.section,
                             onClick = { selectedSection = item.section },
@@ -353,7 +358,7 @@ fun TvSettingsScreen(onBack: () -> Unit) {
                                 showDonate = showDonate,
                                 onOpenReportOverlay = { showSystemReport = true },
                                 onOpenUrl = { title, url ->
-                                    if (url.startsWith("http://") || url.startsWith("https://")) {
+                                    if (TermuxWebViewHelper.isHttpOrHttpsUrl(url)) {
                                         activeWebPage = TvWebPage(title = title, url = url)
                                     } else {
                                         TvPreferencesStore.openExternalUrl(context, url)
@@ -423,7 +428,8 @@ private fun SettingsToggleAndPickerPane(
                         .widthIn(max = 600.dp)
                         .let {
                             if (firstFocusRequester != null) it.focusRequester(firstFocusRequester) else it
-                        },
+                        }
+                        .testTag("tv_settings_log_level_item"),
                     colors = ListItemDefaults.colors(
                         containerColor = MaterialTheme.colorScheme.surface,
                         contentColor = MaterialTheme.colorScheme.onSurface
@@ -493,19 +499,37 @@ private fun LogLevelPickerOverlay(
     onDismiss: () -> Unit
 ) {
     val selectedFocus = remember { FocusRequester() }
-    LaunchedEffect(selectedValue) {
-        selectedFocus.requestFocus()
-    }
 
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
+        BackHandler(enabled = true) {
+            onDismiss()
+        }
+
+        LaunchedEffect(selectedValue, options) {
+            withFrameNanos { }
+            runCatching { selectedFocus.requestFocus() }
+        }
+
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(Color(0xCC000000))
-                .padding(48.dp),
+                .padding(48.dp)
+                .onPreviewKeyEvent { event ->
+                    val isBackKey = event.key == Key.Back || event.key == Key.Escape
+                    when {
+                        isBackKey && event.type == KeyEventType.KeyDown -> true
+                        isBackKey && event.type == KeyEventType.KeyUp -> {
+                            onDismiss()
+                            true
+                        }
+                        else -> false
+                    }
+                }
+                .testTag("tv_log_level_picker_overlay"),
             contentAlignment = Alignment.Center
         ) {
             Surface(
@@ -515,7 +539,12 @@ private fun LogLevelPickerOverlay(
                     contentColor = MaterialTheme.colorScheme.onSurface
                 ),
                 tonalElevation = 8.dp,
-                modifier = Modifier.widthIn(max = 520.dp)
+                modifier = Modifier
+                    .widthIn(max = 520.dp)
+                    .focusProperties {
+                        onExit = { cancelFocusChange() }
+                    }
+                    .focusGroup()
             ) {
                 Column(
                     modifier = Modifier.padding(28.dp),
@@ -533,11 +562,15 @@ private fun LogLevelPickerOverlay(
                     ) {
                         itemsIndexed(options, key = { _, option -> option.value }) { index, option ->
                             val isSelected = option.value == selectedValue
-                            val itemMod = if (isSelected || (options.none { it.value == selectedValue } && index == 0)) {
-                                Modifier.focusRequester(selectedFocus)
-                            } else {
-                                Modifier
-                            }
+                            val itemMod = Modifier
+                                .let {
+                                    if (isSelected || (options.none { it.value == selectedValue } && index == 0)) {
+                                        it.focusRequester(selectedFocus)
+                                    } else {
+                                        it
+                                    }
+                                }
+                                .testTag("tv_log_level_option_${option.value}")
                             ListItem(
                                 selected = isSelected,
                                 onClick = {
@@ -557,7 +590,10 @@ private fun LogLevelPickerOverlay(
                             )
                         }
                     }
-                    OutlinedButton(onClick = onDismiss) {
+                    OutlinedButton(
+                        onClick = onDismiss,
+                        modifier = Modifier.testTag("tv_log_level_picker_cancel")
+                    ) {
                         Text(text = stringResource(R.string.action_cancel))
                     }
                 }

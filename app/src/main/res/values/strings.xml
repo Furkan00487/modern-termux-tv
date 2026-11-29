@@ -156,19 +156,12 @@
     <!-- Termux Settings -->
     <string name="title_activity_termux_settings">&TERMUX_APP_NAME; Settings</string>
 
-    <!-- Termux App Preferences -->
-    <string name="termux_preferences_title">&TERMUX_APP_NAME;</string>
-    <string name="termux_preferences_summary">Preferences for &TERMUX_APP_NAME; app</string>
-
         <!-- Debugging Preferences -->
         <string name="termux_debugging_preferences_title">Debugging</string>
         <string name="termux_debugging_preferences_summary">Preferences for debugging</string>
 
-            <!-- Logging Category -->
-            <string name="termux_logging_header">Logging</string>
-
-                <!-- Log Level -->
-                <string name="termux_log_level_title">Log Level</string>
+            <!-- Log Level -->
+            <string name="termux_log_level_title">Log Level</string>
 
                 <!-- Terminal View Key Logging -->
                 <string name="termux_terminal_view_key_logging_enabled_title">Terminal View Key Logging</string>
@@ -191,9 +184,6 @@
         <string name="termux_terminal_io_preferences_title">Terminal I/O</string>
         <string name="termux_terminal_io_preferences_summary">Preferences for terminal I/O</string>
 
-            <!-- Keyboard Category -->
-            <string name="termux_keyboard_header">Keyboard</string>
-
                 <!-- Soft Keyboard -->
                 <string name="termux_soft_keyboard_enabled_title">Soft Keyboard Enabled</string>
                 <string name="termux_soft_keyboard_enabled_off">Soft keyboard will be disabled.</string>
@@ -210,9 +200,6 @@
         <!-- Terminal View Preferences -->
         <string name="termux_terminal_view_preferences_title">Terminal View</string>
         <string name="termux_terminal_view_preferences_summary">Preferences for terminal view</string>
-
-            <!-- View Category -->
-            <string name="termux_terminal_view_view_header">View</string>
 
                 <!-- Terminal View Margin Adjustment -->
                 <string name="termux_terminal_view_terminal_margin_adjustment_title">Terminal Margin Adjustment</string>
@@ -250,9 +237,6 @@
     <!-- About Preference -->
     <string name="about_preference_title">About</string>
 
-    <!-- Donate Preference -->
-    <string name="donate_preference_title">Donate</string>
-
     <!-- Multi-line Paste Dialog -->
     <string name="title_multiline_paste">Multi-line Paste</string>
     <string name="msg_multiline_paste">Pasting %1$d lines of text into the terminal:</string>
@@ -266,7 +250,6 @@
     <string name="action_ok">OK</string>
     <string name="action_dont_show_again">Don\'t show again</string>
 
-    <string name="termux_tv_power_header">TV &amp; Memory Management</string>
     <string name="termux_exit_kill_process_title">Terminate process immediately on exit</string>
     <string name="termux_exit_kill_process_on">All terminal processes will be terminated immediately when exiting or moving to background. (Default on Android TV)</string>
     <string name="termux_exit_kill_process_off">Background sessions will remain alive after leaving the app.</string>
@@ -307,6 +290,8 @@
     <string name="tv_settings_about_group_upstream">Upstream Termux &amp; docs</string>
     <string name="tv_settings_about_docs_title">Termux Docs (Upstream)</string>
     <string name="tv_settings_about_docs_summary">Official upstream documentation (termux.dev/docs)</string>
+    <string name="tv_settings_about_legacy_wiki_title">Termux Wiki (Deprecated)</string>
+    <string name="tv_settings_about_legacy_wiki_summary">Legacy wiki.termux.com pages (deprecated upstream; prefer Termux Docs)</string>
     <string name="tv_settings_about_packages_wiki_title">Termux Packages Wiki (Upstream)</string>
     <string name="tv_settings_about_packages_wiki_summary">Package management and build guides (GitHub Wiki)</string>
     <string name="tv_settings_about_upstream_title">Termux App (Upstream)</string>
