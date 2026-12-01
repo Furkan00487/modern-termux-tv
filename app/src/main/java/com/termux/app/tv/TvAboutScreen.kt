@@ -685,6 +685,28 @@ fun TvWebViewerOverlay(
     onClose: () -> Unit,
     onOpenInBrowser: (String) -> Unit
 ) {
+    Dialog(
+        onDismissRequest = onClose,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        TvWebViewerContent(
+            initialTitle = initialTitle,
+            initialUrl = initialUrl,
+            onClose = onClose,
+            onOpenInBrowser = onOpenInBrowser
+        )
+    }
+}
+
+@OptIn(ExperimentalComposeUiApi::class)
+@Composable
+fun TvWebViewerContent(
+    initialTitle: String,
+    initialUrl: String,
+    onClose: () -> Unit,
+    onOpenInBrowser: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
     val context = LocalContext.current
     val latestOnOpenInBrowser by rememberUpdatedState(onOpenInBrowser)
     var currentUrl by remember { mutableStateOf(initialUrl) }
@@ -742,135 +764,130 @@ fun TvWebViewerOverlay(
         }
     }
 
-    Dialog(
-        onDismissRequest = onClose,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
-    ) {
-        BackHandler(enabled = true) {
-            if (webView.canGoBack()) {
-                webView.goBack()
-            } else {
-                onClose()
+    BackHandler(enabled = true) {
+        if (webView.canGoBack()) {
+            webView.goBack()
+        } else {
+            onClose()
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        withFrameNanos { }
+        runCatching { closeFocus.requestFocus() }
+    }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .focusProperties {
+                onExit = { cancelFocusChange() }
             }
-        }
-
-        LaunchedEffect(Unit) {
-            withFrameNanos { }
-            runCatching { closeFocus.requestFocus() }
-        }
-
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
-                .focusProperties {
-                    onExit = { cancelFocusChange() }
-                }
-                .focusGroup()
-                .onPreviewKeyEvent { event ->
-                    val isBackKey = event.key == Key.Back || event.key == Key.Escape
-                    when {
-                        isBackKey && event.type == KeyEventType.KeyDown -> true
-                        isBackKey && event.type == KeyEventType.KeyUp -> {
-                            if (webView.canGoBack()) {
-                                webView.goBack()
-                            } else {
-                                onClose()
-                            }
-                            true
-                        }
-                        else -> false
-                    }
-                }
-                .testTag("tv_web_viewer_overlay")
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                IconButton(
-                    onClick = {
+            .focusGroup()
+            .onPreviewKeyEvent { event ->
+                val isBackKey = event.key == Key.Back || event.key == Key.Escape
+                when {
+                    isBackKey && event.type == KeyEventType.KeyDown -> true
+                    isBackKey && event.type == KeyEventType.KeyUp -> {
                         if (webView.canGoBack()) {
                             webView.goBack()
                         } else {
                             onClose()
                         }
-                    },
-                    modifier = Modifier
-                        .focusRequester(closeFocus)
-                        .testTag("tv_web_back_button")
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.tv_settings_back)
-                    )
-                }
-
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
-                    Text(
-                        text = pageTitle.ifBlank { initialTitle },
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    val hostLabel = remember(currentUrl) {
-                        TermuxWebViewHelper.extractHostLabel(currentUrl)
+                        true
                     }
-                    Text(
-                        text = hostLabel,
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-
-                OutlinedButton(
-                    onClick = { latestOnOpenInBrowser(currentUrl) },
-                    modifier = Modifier.testTag("tv_web_open_in_browser")
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(R.string.tv_settings_web_open_in_browser),
-                        maxLines = 1
-                    )
+                    else -> false
                 }
             }
-
-            Box(
+            .testTag("tv_web_viewer_overlay")
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            IconButton(
+                onClick = {
+                    if (webView.canGoBack()) {
+                        webView.goBack()
+                    } else {
+                        onClose()
+                    }
+                },
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(3.dp)
-                    .background(MaterialTheme.colorScheme.border)
+                    .focusRequester(closeFocus)
+                    .testTag("tv_web_back_button")
             ) {
-                if (loadProgress in 1..99) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth(loadProgress / 100f)
-                            .fillMaxHeight()
-                            .background(MaterialTheme.colorScheme.primary)
-                    )
-                }
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.tv_settings_back)
+                )
             }
 
-            AndroidView(
-                factory = { webView },
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-            )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    text = pageTitle.ifBlank { initialTitle },
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                val hostLabel = remember(currentUrl) {
+                    TermuxWebViewHelper.extractHostLabel(currentUrl)
+                }
+                Text(
+                    text = hostLabel,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            OutlinedButton(
+                onClick = { latestOnOpenInBrowser(currentUrl) },
+                modifier = Modifier.testTag("tv_web_open_in_browser")
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.tv_settings_web_open_in_browser),
+                    maxLines = 1
+                )
+            }
         }
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(3.dp)
+                .background(MaterialTheme.colorScheme.border)
+        ) {
+            if (loadProgress in 1..99) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(loadProgress / 100f)
+                        .fillMaxHeight()
+                        .background(MaterialTheme.colorScheme.primary)
+                )
+            }
+        }
+
+        AndroidView(
+            factory = { webView },
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+        )
     }
 }
