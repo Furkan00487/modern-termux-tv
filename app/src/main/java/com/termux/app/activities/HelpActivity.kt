@@ -37,7 +37,7 @@ class HelpActivity : ComponentActivity() {
                         initialUrl = TermuxConstants.TERMUX_DOCS_URL,
                         onClose = { finish() },
                         onOpenInBrowser = { targetUrl ->
-                            TvPreferencesStore.openExternalUrl(this, targetUrl)
+                            TvPreferencesStore.openExternalUrl(this@HelpActivity, targetUrl)
                         }
                     )
                 }
