@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -35,6 +35,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -517,7 +518,7 @@ private fun LogLevelPickerOverlay(
             modifier = Modifier
                 .fillMaxSize()
                 .background(Color(0xCC000000))
-                .padding(48.dp)
+                .padding(horizontal = 48.dp, vertical = 32.dp)
                 .onPreviewKeyEvent { event ->
                     val isBackKey = event.key == Key.Back || event.key == Key.Escape
                     when {
@@ -541,13 +542,14 @@ private fun LogLevelPickerOverlay(
                 tonalElevation = 8.dp,
                 modifier = Modifier
                     .widthIn(max = 520.dp)
+                    .heightIn(max = 460.dp)
                     .focusProperties {
                         onExit = { cancelFocusChange() }
                     }
                     .focusGroup()
             ) {
                 Column(
-                    modifier = Modifier.padding(28.dp),
+                    modifier = Modifier.padding(24.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     Text(
@@ -557,12 +559,13 @@ private fun LogLevelPickerOverlay(
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(320.dp),
+                            .weight(1f, fill = false),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         itemsIndexed(options, key = { _, option -> option.value }) { index, option ->
                             val isSelected = option.value == selectedValue
                             val itemMod = Modifier
+                                .clip(RoundedCornerShape(12.dp))
                                 .let {
                                     if (isSelected || (options.none { it.value == selectedValue } && index == 0)) {
                                         it.focusRequester(selectedFocus)
@@ -578,6 +581,10 @@ private fun LogLevelPickerOverlay(
                                     if (parsed != null) onSelect(parsed)
                                 },
                                 modifier = itemMod,
+                                scale = ListItemDefaults.scale(
+                                    focusedScale = 1.0f,
+                                    pressedScale = 1.0f
+                                ),
                                 colors = ListItemDefaults.colors(
                                     containerColor = MaterialTheme.colorScheme.surfaceVariant,
                                     contentColor = MaterialTheme.colorScheme.onSurface,

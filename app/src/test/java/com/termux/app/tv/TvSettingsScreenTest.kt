@@ -9,13 +9,17 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
+import com.termux.R
 import com.termux.shared.logger.Logger
 import com.termux.shared.termux.settings.preferences.TermuxAppSharedPreferences
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -131,5 +135,37 @@ class TvSettingsScreenTest {
             .performKeyInput { pressKey(Key.Back) }
         composeRule.waitForIdle()
         assertEquals(2, backCount)
+    }
+
+    @Test
+    fun logLevelPickerOverlayKeepsCancelButtonUnclippedOn1080pTvViewport() {
+        val context = RuntimeEnvironment.getApplication()
+        composeRule.setContent {
+            TermuxTvTheme {
+                TvSettingsScreen(onBack = {})
+            }
+        }
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag("tv_settings_log_level_item")
+            .assertIsDisplayed()
+            .performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag("tv_log_level_picker_overlay").assertIsDisplayed()
+
+        val cancelButtonNode = composeRule.onNodeWithTag("tv_log_level_picker_cancel")
+            .assertIsDisplayed()
+            .fetchSemanticsNode()
+        val cancelHeightDp = with(composeRule.density) { cancelButtonNode.size.height.toDp() }
+        assertTrue(
+            "Expected cancel button height >= 36.dp on 540dp TV viewport, got $cancelHeightDp",
+            cancelHeightDp >= 36.dp
+        )
+
+        val cancelLabelNode = composeRule.onNodeWithText(context.getString(R.string.action_cancel))
+            .assertIsDisplayed()
+            .fetchSemanticsNode()
+        assertTrue("Expected cancel label to have non-zero measured height", cancelLabelNode.size.height > 0)
     }
 }
