@@ -41,6 +41,8 @@ import com.termux.app.tv.TvActionBarBridge;
 import com.termux.app.tv.TvDpadCenterPolicy;
 import com.termux.app.tv.TvDpadLongPressGuard;
 import com.termux.app.tv.TvDrawerBridge;
+import com.termux.app.tv.TvPreferencesStore;
+import com.termux.app.tv.TvStylingDialogHost;
 import com.termux.shared.activities.ReportActivity;
 import com.termux.shared.activity.ActivityUtils;
 import com.termux.shared.activity.media.AppCompatActivityUtils;
@@ -154,6 +156,7 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
     private TvDrawerBridge mTvDrawerBridge;
     private ComposeView mTvDrawerComposeView;
     private ComposeView mLowRamComposeView;
+    private ComposeView mTvDialogComposeView;
     private TvActionBarBridge mTvActionBarBridge;
     private ComposeView mTvActionBarComposeView;
     private boolean mPendingShowKeyboardAfterDrawerClose = false;
@@ -591,6 +594,7 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
 
     private void initTvDrawerCompose() {
         mLowRamComposeView = findViewById(R.id.tv_low_ram_compose_view);
+        mTvDialogComposeView = findViewById(R.id.tv_dialog_compose_view);
         mTvDrawerComposeView = findViewById(R.id.tv_drawer_compose_view);
         mTvActionBarComposeView = findViewById(R.id.tv_action_bar_compose_view);
 
@@ -868,6 +872,7 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
 
         if (ExitKillPolicy.isTelevisionDevice(this)
             && (mLowRamComposeView == null || mLowRamComposeView.getVisibility() != View.VISIBLE)
+            && (mTvDialogComposeView == null || mTvDialogComposeView.getVisibility() != View.VISIBLE)
             && !getDrawer().isDrawerOpen(Gravity.LEFT)
             && (mTvActionBarComposeView == null || !mTvActionBarComposeView.hasFocus())
             && mTerminalView != null
@@ -960,7 +965,10 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
     @SuppressLint("RtlHardcoded")
     @Override
     public void onBackPressed() {
-        if (mLowRamComposeView != null && mLowRamComposeView.getVisibility() == View.VISIBLE) {
+        if (mTvDialogComposeView != null && mTvDialogComposeView.getVisibility() == View.VISIBLE) {
+            TvStylingDialogHost.hide(mTvDialogComposeView);
+            focusTerminalView();
+        } else if (mLowRamComposeView != null && mLowRamComposeView.getVisibility() == View.VISIBLE) {
             LowRamWarningHost.hide(mLowRamComposeView);
             focusTerminalView();
         } else if (getDrawer().isDrawerOpen(Gravity.LEFT)) {
@@ -1153,10 +1161,50 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         } catch (ActivityNotFoundException | IllegalArgumentException e) {
             // The startActivity() call is not documented to throw IllegalArgumentException.
             // However, crash reporting shows that it sometimes does, so catch it here.
-            new AlertDialog.Builder(this).setMessage(getString(R.string.error_styling_not_installed))
-                .setPositiveButton(R.string.action_styling_install,
-                    (dialog, which) -> ActivityUtils.startActivity(this, new Intent(Intent.ACTION_VIEW, Uri.parse(TermuxConstants.TERMUX_STYLING_FDROID_PACKAGE_URL))))
-                .setNegativeButton(android.R.string.cancel, null).show();
+            if (mTvDialogComposeView != null) {
+                TvStylingDialogHost.show(
+                    mTvDialogComposeView,
+                    () -> {
+                        openStylingInstallUrl();
+                        return Unit.INSTANCE;
+                    },
+                    () -> {
+                        focusTerminalView();
+                        return Unit.INSTANCE;
+                    }
+                );
+            } else {
+                new AlertDialog.Builder(this).setMessage(getString(R.string.error_styling_not_installed))
+                    .setPositiveButton(R.string.action_styling_install,
+                        (dialog, which) -> ActivityUtils.startActivity(this, new Intent(Intent.ACTION_VIEW, Uri.parse(TermuxConstants.TERMUX_STYLING_FDROID_PACKAGE_URL))))
+                    .setNegativeButton(android.R.string.cancel, null).show();
+            }
+        }
+    }
+
+    private void openStylingInstallUrl() {
+        Intent installIntent = new Intent(
+            Intent.ACTION_VIEW,
+            Uri.parse(TermuxConstants.TERMUX_STYLING_FDROID_PACKAGE_URL)
+        );
+        try {
+            startActivity(installIntent);
+        } catch (ActivityNotFoundException | IllegalArgumentException ex) {
+            if (mTvDialogComposeView != null) {
+                TvStylingDialogHost.showWebFallback(
+                    mTvDialogComposeView,
+                    getString(R.string.action_style_terminal),
+                    TermuxConstants.TERMUX_STYLING_FDROID_PACKAGE_URL,
+                    targetUrl -> {
+                        TvPreferencesStore.INSTANCE.openExternalUrl(this, targetUrl);
+                        return Unit.INSTANCE;
+                    },
+                    () -> {
+                        focusTerminalView();
+                        return Unit.INSTANCE;
+                    }
+                );
+            }
         }
     }
     private void toggleKeepScreenOn() {

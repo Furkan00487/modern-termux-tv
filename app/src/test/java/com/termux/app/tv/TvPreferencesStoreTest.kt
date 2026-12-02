@@ -17,11 +17,17 @@ import org.robolectric.annotation.Config
 @Config(sdk = [28], application = Application::class)
 class TvPreferencesStoreTest {
 
+    private fun buildCleanPrefs(context: Context): TermuxAppSharedPreferences {
+        val prefs = TermuxAppSharedPreferences.build(context, false)
+            ?: error("Expected TermuxAppSharedPreferences instance")
+        prefs.sharedPreferences?.edit()?.clear()?.commit()
+        return prefs
+    }
+
     @Test
     fun buildTermuxDebuggingToggles_usesDeviceDefaultForExitKillAndPersistsToggles() {
         val context: Context = RuntimeEnvironment.getApplication()
-        val prefs = TermuxAppSharedPreferences.build(context, false)
-            ?: error("Expected TermuxAppSharedPreferences instance")
+        val prefs = buildCleanPrefs(context)
 
         val tvToggles = TvPreferencesStore.buildDebuggingToggles(context, prefs, isTvDevice = true)
         val phoneToggles = TvPreferencesStore.buildDebuggingToggles(context, prefs, isTvDevice = false)
@@ -43,8 +49,7 @@ class TvPreferencesStoreTest {
     @Test
     fun buildTerminalIoAndViewToggles_roundTripsPreferences() {
         val context: Context = RuntimeEnvironment.getApplication()
-        val prefs = TermuxAppSharedPreferences.build(context, false)
-            ?: error("Expected TermuxAppSharedPreferences instance")
+        val prefs = buildCleanPrefs(context)
 
         TvPreferencesStore.setBooleanPreference(prefs, TvPreferenceKeys.SOFT_KEYBOARD_ENABLED, false)
         TvPreferencesStore.setBooleanPreference(prefs, TvPreferenceKeys.SOFT_KEYBOARD_ONLY_IF_NO_HARDWARE, true)
@@ -61,8 +66,7 @@ class TvPreferencesStoreTest {
     @Test
     fun setTermuxLogLevel_updatesStoredLevelAndOptions() {
         val context: Context = RuntimeEnvironment.getApplication()
-        val prefs = TermuxAppSharedPreferences.build(context, false)
-            ?: error("Expected TermuxAppSharedPreferences instance")
+        val prefs = buildCleanPrefs(context)
 
         TvPreferencesStore.setTermuxLogLevel(context, prefs, 3)
 
