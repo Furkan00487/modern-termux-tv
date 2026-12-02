@@ -1461,6 +1461,9 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
             if (mExtraKeysView != null) {
                 mExtraKeysView.setButtonTextAllCaps(mProperties.shouldExtraKeysTextBeAllCaps());
                 mExtraKeysView.reload(mTermuxTerminalExtraKeys.getExtraKeysInfo(), mTerminalToolbarDefaultHeight);
+                if (mTermuxTerminalExtraKeys != null) {
+                    mTermuxTerminalExtraKeys.syncScrollLockButtonState();
+                }
             }
 
             // Update NightMode.APP_NIGHT_MODE

@@ -220,7 +220,7 @@ fun TvStylingDialogOverlay(
                 Surface(
                     shape = RoundedCornerShape(12.dp),
                     colors = SurfaceDefaults.colors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        containerColor = MaterialTheme.colorScheme.background,
                         contentColor = MaterialTheme.colorScheme.onSurface
                     ),
                     border = Border(BorderStroke(1.dp, MaterialTheme.colorScheme.border)),
