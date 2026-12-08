@@ -1,0 +1,57 @@
+name: "Accessibility report"
+description: "Report an Android TV accessibility barrier, D-pad focus trap, TalkBack gap, or contrast problem"
+title: "[Accessibility]: "
+labels: ["accessibility"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form to report accessibility barriers in Modern Termux TV (for example: unreachable D-pad targets, focus traps, missing TalkBack labels, or low contrast).
+        See [ACCESSIBILITY.md](https://github.com/Furkan00487/modern-termux-tv/blob/master/ACCESSIBILITY.md) for current implementation scope and known limitations.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: Concise description of the barrier and which TV screen, drawer, bar, or dialog it affects.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: List the remote, keyboard, or assistive navigation steps needed to reproduce the issue.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: Describe the expected behavior (focus target, TalkBack announcement, contrast, or scroll behavior).
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Describe what currently happens instead. Attach screenshots or recordings if useful.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment details
+      description: Provide relevant Android TV and assistive technology details (leave blank anything unknown).
+      value: |
+        * App version and ABI (`arm64-v8a` / `armeabi-v7a`):
+        * Android TV OS version:
+        * TV / box model:
+        * Input hardware or assistive service (e.g. TV D-pad remote, hardware keyboard, TalkBack version):
+    validations:
+      required: true
+  - type: checkboxes
+    id: code-of-conduct
+    attributes:
+      label: Code of Conduct
+      options:
+        - label: I agree to follow this project's [Code of Conduct](https://github.com/Furkan00487/modern-termux-tv/blob/master/CODE_OF_CONDUCT.md).
+          required: true
