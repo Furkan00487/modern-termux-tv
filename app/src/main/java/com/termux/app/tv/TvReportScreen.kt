@@ -25,7 +25,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.rounded.BugReport
-import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.WarningAmber
@@ -51,6 +50,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Border
@@ -155,8 +155,6 @@ fun TvReportScreen(
     isTruncated: Boolean,
     saveFilePath: String?,
     onBack: () -> Unit,
-    onCopyFullReport: () -> Unit,
-    onCopySection: (String) -> Unit,
     onShareFullReport: () -> Unit,
     onSaveToFile: () -> Unit
 ) {
@@ -225,23 +223,10 @@ fun TvReportScreen(
 
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Button(
-                        onClick = onCopyFullReport,
+                        onClick = onShareFullReport,
                         modifier = Modifier
                             .focusRequester(primaryActionFocus)
-                            .testTag("tv_report_copy_button")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.ContentCopy,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(text = stringResource(R.string.report_action_copy))
-                    }
-
-                    OutlinedButton(
-                        onClick = onShareFullReport,
-                        modifier = Modifier.testTag("tv_report_share_button")
+                            .testTag("tv_report_share_button")
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Share,
@@ -351,7 +336,7 @@ fun TvReportScreen(
                     ) { index, section ->
                         TvReportSectionCard(
                             section = section,
-                            onCopy = { onCopySection(section.body) },
+                            sectionIndex = index,
                             modifier = Modifier.testTag("tv_report_section_$index")
                         )
                     }
@@ -364,7 +349,7 @@ fun TvReportScreen(
 @Composable
 private fun TvReportSectionCard(
     section: TvReportSection,
-    onCopy: () -> Unit,
+    sectionIndex: Int,
     modifier: Modifier = Modifier
 ) {
     val cardShape = RoundedCornerShape(14.dp)
@@ -392,60 +377,33 @@ private fun TvReportSectionCard(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Row(
-                    modifier = Modifier.weight(1f),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.BugReport,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Text(
-                        text = section.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-
-                OutlinedButton(
-                    onClick = onCopy,
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.ContentCopy,
-                        contentDescription = null,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(text = stringResource(R.string.report_action_copy))
-                }
-            }
-
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(MaterialTheme.colorScheme.background, RoundedCornerShape(10.dp))
-                    .border(1.dp, MaterialTheme.colorScheme.border, RoundedCornerShape(10.dp))
-                    .padding(12.dp)
-            ) {
+                Icon(
+                    imageVector = Icons.Rounded.BugReport,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp)
+                )
                 Text(
-                    text = section.body,
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 13.sp,
-                    lineHeight = 18.sp,
+                    text = section.title,
+                    style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.horizontalScroll(rememberScrollState())
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
+
+            TvScrollableLogBox(
+                text = section.body,
+                shape = RoundedCornerShape(10.dp),
+                contentPadding = 12.dp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 320.dp)
+                    .testTag("tv_report_section_body_$sectionIndex")
+            )
         }
     }
 }
@@ -455,29 +413,43 @@ private fun TvReportMarkdownBox(
     markdown: String,
     modifier: Modifier = Modifier
 ) {
-    val reportShape = RoundedCornerShape(12.dp)
+    TvScrollableLogBox(
+        text = markdown,
+        shape = RoundedCornerShape(12.dp),
+        contentPadding = 14.dp,
+        modifier = modifier.heightIn(min = 160.dp)
+    )
+}
+
+@Composable
+private fun TvScrollableLogBox(
+    text: String,
+    shape: RoundedCornerShape,
+    contentPadding: Dp,
+    modifier: Modifier = Modifier,
+    stepPx: Float = 180f
+) {
     val vScroll = rememberScrollState()
     val hScroll = rememberScrollState()
-    var markdownFocused by remember { mutableStateOf(false) }
+    var boxFocused by remember { mutableStateOf(false) }
 
     Box(
         modifier = modifier
-            .heightIn(min = 160.dp)
-            .clip(reportShape)
-            .background(MaterialTheme.colorScheme.background, reportShape)
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.background, shape)
             .border(
-                width = if (markdownFocused) 2.dp else 1.dp,
-                color = if (markdownFocused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.border,
-                shape = reportShape
+                width = if (boxFocused) 2.dp else 1.dp,
+                color = if (boxFocused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.border,
+                shape = shape
             )
-            .onFocusChanged { markdownFocused = it.isFocused }
+            .onFocusChanged { boxFocused = it.isFocused }
             .focusable()
             .onPreviewKeyEvent { event ->
                 if (event.type == KeyEventType.KeyDown) {
                     when (event.key) {
                         Key.DirectionDown -> {
                             if (vScroll.value < vScroll.maxValue) {
-                                vScroll.dispatchRawDelta(140f)
+                                vScroll.dispatchRawDelta(stepPx)
                                 true
                             } else {
                                 false
@@ -485,7 +457,23 @@ private fun TvReportMarkdownBox(
                         }
                         Key.DirectionUp -> {
                             if (vScroll.value > 0) {
-                                vScroll.dispatchRawDelta(-140f)
+                                vScroll.dispatchRawDelta(-stepPx)
+                                true
+                            } else {
+                                false
+                            }
+                        }
+                        Key.PageDown -> {
+                            if (vScroll.value < vScroll.maxValue) {
+                                vScroll.dispatchRawDelta(stepPx * 3f)
+                                true
+                            } else {
+                                false
+                            }
+                        }
+                        Key.PageUp -> {
+                            if (vScroll.value > 0) {
+                                vScroll.dispatchRawDelta(-stepPx * 3f)
                                 true
                             } else {
                                 false
@@ -493,7 +481,7 @@ private fun TvReportMarkdownBox(
                         }
                         Key.DirectionRight -> {
                             if (hScroll.value < hScroll.maxValue) {
-                                hScroll.dispatchRawDelta(140f)
+                                hScroll.dispatchRawDelta(stepPx)
                                 true
                             } else {
                                 false
@@ -501,7 +489,7 @@ private fun TvReportMarkdownBox(
                         }
                         Key.DirectionLeft -> {
                             if (hScroll.value > 0) {
-                                hScroll.dispatchRawDelta(-140f)
+                                hScroll.dispatchRawDelta(-stepPx)
                                 true
                             } else {
                                 false
@@ -513,10 +501,10 @@ private fun TvReportMarkdownBox(
                     false
                 }
             }
-            .padding(14.dp)
+            .padding(contentPadding)
     ) {
         Text(
-            text = markdown,
+            text = text,
             fontFamily = FontFamily.Monospace,
             fontSize = 13.sp,
             lineHeight = 18.sp,

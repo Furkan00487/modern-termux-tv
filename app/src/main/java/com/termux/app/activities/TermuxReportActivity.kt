@@ -137,20 +137,6 @@ class TermuxReportActivity : ComponentActivity() {
                     isTruncated = isTruncated,
                     saveFilePath = loaded.reportSaveFilePath,
                     onBack = { finishAndRemoveTask() },
-                    onCopyFullReport = {
-                        ShareUtils.copyTextToClipboard(
-                            this@TermuxReportActivity,
-                            fullMarkdown,
-                            getString(R.string.msg_report_copied_to_clipboard)
-                        )
-                    },
-                    onCopySection = { sectionBody ->
-                        ShareUtils.copyTextToClipboard(
-                            this@TermuxReportActivity,
-                            sectionBody,
-                            getString(R.string.msg_report_copied_to_clipboard)
-                        )
-                    },
                     onShareFullReport = {
                         try {
                             ShareUtils.shareText(

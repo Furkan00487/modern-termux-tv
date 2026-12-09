@@ -98,13 +98,10 @@
     <string name="report_section_badge">Tanılama Raporu</string>
     <string name="report_mode_sections">Özet</string>
     <string name="report_mode_markdown">Ham Markdown</string>
-    <string name="report_action_copy">Kopyala</string>
     <string name="report_action_share">Paylaş</string>
     <string name="report_action_save">Kaydet</string>
-    <string name="report_copy_section">Bölümü kopyala</string>
-    <string name="report_truncated_notice">Rapor çok uzun olduğu için önizleme kısaltıldı. Kopyala ve Kaydet tam raporu kullanır.</string>
+    <string name="report_truncated_notice">Rapor çok uzun olduğu için önizleme kısaltıldı. Paylaş ve Kaydet tam raporu kullanır.</string>
     <string name="report_save_target_label">Kayıt yolu: %1$s</string>
-    <string name="msg_report_copied_to_clipboard">Rapor panoya kopyalandı</string>
 
     <string name="error_styling_not_installed">&TERMUX_STYLING_APP_NAME; eklenti uygulaması yüklü değil.</string>
     <string name="action_styling_install">Yükle</string>
