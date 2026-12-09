@@ -1207,6 +1207,25 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
             }
         }
     }
+
+    public void showReportIssueConfirmationDialog(Runnable onIncludeDebug, Runnable onExcludeDebug) {
+        if (mTvDialogComposeView == null) return;
+        TvStylingDialogHost.showReportIssueConfirmation(
+            mTvDialogComposeView,
+            () -> {
+                if (onIncludeDebug != null) onIncludeDebug.run();
+                return Unit.INSTANCE;
+            },
+            () -> {
+                if (onExcludeDebug != null) onExcludeDebug.run();
+                return Unit.INSTANCE;
+            },
+            () -> {
+                focusTerminalView();
+                return Unit.INSTANCE;
+            }
+        );
+    }
     private void toggleKeepScreenOn() {
         if (mTerminalView.getKeepScreenOn()) {
             mTerminalView.setKeepScreenOn(false);

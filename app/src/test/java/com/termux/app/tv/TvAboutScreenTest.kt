@@ -42,7 +42,7 @@ class TvAboutScreenTest {
     fun siblingReposExcludeActiveTvRepo() {
         val siblings = TvPreferencesStore.siblingModernTermuxRepos()
         assertFalse(siblings.any { (_, url) -> url == TermuxConstants.MODERN_TERMUX_GITHUB_REPO_URL })
-        assertTrue(siblings.any { (_, url) -> url == TermuxConstants.MODERN_TERMUX_STANDARD_GITHUB_REPO_URL })
+        assertFalse(siblings.any { (_, url) -> url == TermuxConstants.MODERN_TERMUX_STANDARD_GITHUB_REPO_URL })
         assertTrue(siblings.any { (_, url) -> url == TermuxConstants.MODERN_TERMUX_ADVANCED_GITHUB_REPO_URL })
         assertTrue(siblings.any { (_, url) -> url == TermuxConstants.MODERN_TERMUX_MOTD_GITHUB_REPO_URL })
     }
