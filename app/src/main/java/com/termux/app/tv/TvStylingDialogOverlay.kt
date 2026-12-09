@@ -24,6 +24,8 @@ import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.PowerSettingsNew
+import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -53,6 +55,7 @@ import androidx.tv.material3.Button
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.OutlinedButton
+import androidx.tv.material3.OutlinedButtonDefaults
 import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
@@ -112,6 +115,35 @@ object TvStylingDialogHost {
                     onExcludeDebug = {
                         hide(composeView)
                         onExcludeDebug()
+                    },
+                    onDismiss = {
+                        hide(composeView)
+                        onDismiss()
+                    }
+                )
+            }
+        }
+        composeView.requestFocus()
+    }
+
+    @JvmStatic
+    fun showKillSessionConfirmation(
+        composeView: ComposeView,
+        pid: Int,
+        onConfirm: () -> Unit,
+        onDismiss: () -> Unit
+    ) {
+        composeView.setViewCompositionStrategy(
+            ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
+        )
+        composeView.visibility = View.VISIBLE
+        composeView.setContent {
+            TermuxTvTheme {
+                TvKillSessionConfirmationOverlay(
+                    pid = pid,
+                    onConfirm = {
+                        hide(composeView)
+                        onConfirm()
                     },
                     onDismiss = {
                         hide(composeView)
@@ -452,6 +484,162 @@ fun TvReportIssueConfirmationOverlay(
                         modifier = Modifier.testTag("tv_report_confirm_cancel_button")
                     ) {
                         Text(text = stringResource(R.string.action_report_cancel))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalComposeUiApi::class)
+@Composable
+fun TvKillSessionConfirmationOverlay(
+    pid: Int,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val cancelFocusRequester = remember { FocusRequester() }
+
+    LaunchedEffect(Unit) {
+        withFrameNanos { }
+        runCatching { cancelFocusRequester.requestFocus() }
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xCC000000))
+            .padding(48.dp)
+            .focusProperties {
+                onExit = { cancelFocusChange() }
+            }
+            .focusGroup()
+            .onPreviewKeyEvent { event ->
+                val isBackKey = event.key == Key.Back || event.key == Key.Escape
+                when {
+                    isBackKey && event.type == KeyEventType.KeyDown -> true
+                    isBackKey && event.type == KeyEventType.KeyUp -> {
+                        onDismiss()
+                        true
+                    }
+                    else -> false
+                }
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            colors = SurfaceDefaults.colors(
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.onSurface
+            ),
+            border = Border(BorderStroke(1.dp, MaterialTheme.colorScheme.border)),
+            tonalElevation = 8.dp,
+            modifier = Modifier
+                .widthIn(max = 600.dp)
+                .testTag("tv_kill_session_dialog_overlay")
+        ) {
+            Column(
+                modifier = Modifier.padding(32.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        colors = SurfaceDefaults.colors(
+                            containerColor = MaterialTheme.colorScheme.error.copy(alpha = 0.16f),
+                            contentColor = MaterialTheme.colorScheme.error
+                        ),
+                        modifier = Modifier.size(48.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.PowerSettingsNew,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
+                    }
+
+                    Text(
+                        text = stringResource(R.string.title_kill_process_dialog),
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+
+                Text(
+                    text = stringResource(R.string.title_confirm_kill_process),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.widthIn(max = 560.dp)
+                )
+
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    colors = SurfaceDefaults.colors(
+                        containerColor = MaterialTheme.colorScheme.background,
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    ),
+                    border = Border(BorderStroke(1.dp, MaterialTheme.colorScheme.border)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Terminal,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.msg_kill_process_pid_badge, pid),
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 13.sp,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Button(
+                        onClick = onDismiss,
+                        modifier = Modifier
+                            .focusRequester(cancelFocusRequester)
+                            .testTag("tv_kill_session_cancel_button")
+                    ) {
+                        Text(text = stringResource(android.R.string.cancel))
+                    }
+
+                    OutlinedButton(
+                        onClick = onConfirm,
+                        colors = OutlinedButtonDefaults.colors(
+                            contentColor = MaterialTheme.colorScheme.error,
+                            focusedContainerColor = MaterialTheme.colorScheme.error,
+                            focusedContentColor = MaterialTheme.colorScheme.onError,
+                            pressedContainerColor = MaterialTheme.colorScheme.error,
+                            pressedContentColor = MaterialTheme.colorScheme.onError
+                        ),
+                        modifier = Modifier.testTag("tv_kill_session_confirm_button")
+                    ) {
+                        Text(text = stringResource(R.string.action_confirm_kill_process))
                     }
                 }
             }

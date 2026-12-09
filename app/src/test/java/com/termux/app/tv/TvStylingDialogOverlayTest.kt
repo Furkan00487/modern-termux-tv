@@ -7,9 +7,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
@@ -82,5 +85,53 @@ class TvStylingDialogOverlayTest {
             .performKeyInput { pressKey(Key.Back) }
         composeRule.waitForIdle()
         assertFalse(showDialog)
+    }
+
+    @OptIn(ExperimentalTestApi::class)
+    @Test
+    fun tvKillSessionOverlayFocusesCancelHandlesConfirmAndDismissesOnBack() {
+        InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
+        val context = RuntimeEnvironment.getApplication()
+        var confirmed = false
+        var showDialog by mutableStateOf(true)
+
+        composeRule.setContent {
+            TermuxTvTheme {
+                if (showDialog) {
+                    TvKillSessionConfirmationOverlay(
+                        pid = 4242,
+                        onConfirm = { confirmed = true },
+                        onDismiss = { showDialog = false }
+                    )
+                }
+            }
+        }
+        composeRule.mainClock.advanceTimeByFrame()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag("tv_kill_session_dialog_overlay").assertIsDisplayed()
+        composeRule.onAllNodesWithText(context.getString(R.string.title_kill_process_dialog))
+            .assertCountEquals(2)
+            .onFirst()
+            .assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.title_confirm_kill_process)).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.msg_kill_process_pid_badge, 4242)).assertIsDisplayed()
+
+        // Safe Cancel button gets initial focus; destructive button still triggers confirm
+        composeRule.onNodeWithTag("tv_kill_session_cancel_button")
+            .assertIsDisplayed()
+            .assertIsFocused()
+
+        composeRule.onNodeWithTag("tv_kill_session_confirm_button")
+            .assertIsDisplayed()
+            .performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.waitForIdle()
+        assertTrue(confirmed)
+
+        composeRule.onNodeWithTag("tv_kill_session_cancel_button")
+            .performKeyInput { pressKey(Key.Back) }
+        composeRule.waitForIdle()
+        assertFalse(showDialog)
+        composeRule.onNodeWithTag("tv_kill_session_dialog_overlay").assertDoesNotExist()
     }
 }
