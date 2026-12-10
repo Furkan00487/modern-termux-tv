@@ -10,17 +10,21 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.pressKey
 import androidx.test.platform.app.InstrumentationRegistry
 import com.termux.R
 import com.termux.shared.termux.TermuxConstants
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -133,5 +137,116 @@ class TvStylingDialogOverlayTest {
         composeRule.waitForIdle()
         assertFalse(showDialog)
         composeRule.onNodeWithTag("tv_kill_session_dialog_overlay").assertDoesNotExist()
+    }
+
+    @OptIn(ExperimentalTestApi::class)
+    @Test
+    fun tvTerminalMenuOverlayFocusesFirstItemTogglesKeepScreenOnAndDismissesOnBack() {
+        InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
+        val context = RuntimeEnvironment.getApplication()
+        var keepScreenOn = false
+        var selectedAction: TvTerminalMenuAction? = null
+        var showMenu by mutableStateOf(true)
+
+        composeRule.setContent {
+            TermuxTvTheme {
+                if (showMenu) {
+                    TvTerminalMenuOverlay(
+                        config = TvTerminalMenuConfig(
+                            pid = 4242,
+                            isSessionRunning = true,
+                            hasSelectedText = false,
+                            autoFillEnabled = false,
+                            keepScreenOn = false
+                        ),
+                        onAction = { selectedAction = it },
+                        onToggleKeepScreenOn = {
+                            keepScreenOn = !keepScreenOn
+                            keepScreenOn
+                        },
+                        onDismiss = { showMenu = false }
+                    )
+                }
+            }
+        }
+        composeRule.mainClock.advanceTimeByFrame()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag("tv_more_menu_overlay").assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.title_more_menu_dialog)).assertIsDisplayed()
+        composeRule.onNodeWithTag("tv_more_menu_close_button").assertIsDisplayed()
+        composeRule.onNodeWithTag("tv_more_menu_item_select_url")
+            .assertIsDisplayed()
+            .assertIsFocused()
+
+        val menuBounds = composeRule.onNodeWithTag("tv_more_menu_overlay").fetchSemanticsNode().boundsInRoot
+        val focusedItemBounds = composeRule.onNodeWithTag("tv_more_menu_item_select_url").fetchSemanticsNode().boundsInRoot
+        assertTrue(focusedItemBounds.left >= menuBounds.left)
+        assertTrue(focusedItemBounds.right <= menuBounds.right)
+
+        composeRule.onNodeWithTag("tv_more_menu_item_keep_screen_on")
+            .performScrollTo()
+            .assertIsNotSelected()
+            .performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.waitForIdle()
+        assertTrue(keepScreenOn)
+        composeRule.onNodeWithTag("tv_more_menu_overlay").assertIsDisplayed()
+        composeRule.onNodeWithTag("tv_more_menu_item_keep_screen_on").assertIsSelected()
+
+        composeRule.onNodeWithTag("tv_more_menu_item_kill_process")
+            .performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.waitForIdle()
+        assertEquals(TvTerminalMenuAction.KILL_PROCESS, selectedAction)
+
+        composeRule.onNodeWithTag("tv_more_menu_close_button")
+            .performSemanticsAction(SemanticsActions.RequestFocus)
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("tv_more_menu_close_button")
+            .assertIsFocused()
+            .performKeyInput { pressKey(Key.DirectionDown) }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("tv_more_menu_close_button")
+            .assertIsFocused()
+            .performKeyInput { pressKey(Key.Back) }
+        composeRule.waitForIdle()
+        assertFalse(showMenu)
+        composeRule.onNodeWithTag("tv_more_menu_overlay").assertDoesNotExist()
+    }
+
+    @Test
+    fun lowRamWarningOverlayFocusesOkAndDismissesViaButtonsOrBack() {
+        var dismissed = false
+        var dontShowAgain = false
+        composeRule.setContent {
+            TermuxTvTheme {
+                LowRamWarningOverlay(
+                    formattedMemory = "1.7 GiB",
+                    onDismiss = { dismissed = true },
+                    onDontShowAgain = { dontShowAgain = true }
+                )
+            }
+        }
+        composeRule.mainClock.advanceTimeByFrame()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag("tv_low_ram_warning_dialog").assertIsDisplayed()
+        composeRule.onNodeWithTag("tv_low_ram_warning_ok")
+            .assertIsDisplayed()
+            .assertIsFocused()
+            .performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.waitForIdle()
+        assertTrue(dismissed)
+
+        dismissed = false
+        composeRule.onNodeWithTag("tv_low_ram_warning_dont_show_again")
+            .performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.waitForIdle()
+        assertTrue(dontShowAgain)
+
+        composeRule.onNodeWithTag("tv_low_ram_warning_dialog")
+            .performKeyInput { pressKey(Key.Back) }
+        composeRule.waitForIdle()
+        assertTrue(dismissed)
     }
 }

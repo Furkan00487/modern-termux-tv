@@ -15,12 +15,9 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
-import android.view.ContextMenu;
-import android.view.ContextMenu.ContextMenuInfo;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.Menu;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.ViewGroup;
@@ -42,6 +39,8 @@ import com.termux.app.tv.TvDpadLongPressGuard;
 import com.termux.app.tv.TvDrawerBridge;
 import com.termux.app.tv.TvPreferencesStore;
 import com.termux.app.tv.TvStylingDialogHost;
+import com.termux.app.tv.TvTerminalMenuAction;
+import com.termux.app.tv.TvTerminalMenuConfig;
 import com.termux.shared.activities.ReportActivity;
 import com.termux.shared.activity.ActivityUtils;
 import com.termux.shared.activity.media.AppCompatActivityUtils;
@@ -206,20 +205,6 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
 
     private float mTerminalToolbarDefaultHeight;
 
-
-    private static final int CONTEXT_MENU_SELECT_URL_ID = 0;
-    private static final int CONTEXT_MENU_SHARE_TRANSCRIPT_ID = 1;
-    private static final int CONTEXT_MENU_SHARE_SELECTED_TEXT = 10;
-    private static final int CONTEXT_MENU_AUTOFILL_USERNAME = 11;
-    private static final int CONTEXT_MENU_AUTOFILL_PASSWORD = 2;
-    private static final int CONTEXT_MENU_RESET_TERMINAL_ID = 3;
-    private static final int CONTEXT_MENU_KILL_PROCESS_ID = 4;
-    private static final int CONTEXT_MENU_STYLING_ID = 5;
-    private static final int CONTEXT_MENU_TOGGLE_KEEP_SCREEN_ON = 6;
-    private static final int CONTEXT_MENU_HELP_ID = 7;
-    private static final int CONTEXT_MENU_SETTINGS_ID = 8;
-    private static final int CONTEXT_MENU_REPORT_ID = 9;
-
     private static final String ARG_TERMINAL_TOOLBAR_TEXT_INPUT = "terminal_toolbar_text_input";
     private static final String ARG_ACTIVITY_RECREATED = "activity_recreated";
 
@@ -277,8 +262,6 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         setTerminalToolbarView(savedInstanceState);
 
         initTvDrawerCompose();
-
-        registerForContextMenu(mTerminalView);
 
         FileReceiverActivity.updateFileReceiverActivityComponentsState(this);
 
@@ -625,7 +608,7 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
             () -> {
                 focusTerminalView();
                 if (mTerminalView != null) {
-                    mTerminalView.post(() -> mTerminalView.showContextMenu());
+                    mTerminalView.post(this::showTerminalContextMenu);
                 }
                 return Unit.INSTANCE;
             },
@@ -790,6 +773,14 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
     }
 
     private void focusTerminalView() {
+        if (mTvDialogComposeView != null && mTvDialogComposeView.getVisibility() == View.VISIBLE) {
+            mTvDialogComposeView.requestFocus();
+            return;
+        }
+        if (mLowRamComposeView != null && mLowRamComposeView.getVisibility() == View.VISIBLE) {
+            mLowRamComposeView.requestFocus();
+            return;
+        }
         if (mTerminalView != null) {
             mTerminalView.requestFocus();
         }
@@ -966,6 +957,7 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
     public void onBackPressed() {
         if (mTvDialogComposeView != null && mTvDialogComposeView.getVisibility() == View.VISIBLE) {
             TvStylingDialogHost.hide(mTvDialogComposeView);
+            if (mTerminalView != null) mTerminalView.unsetStoredSelectedText();
             focusTerminalView();
         } else if (mLowRamComposeView != null && mLowRamComposeView.getVisibility() == View.VISIBLE) {
             LowRamWarningHost.hide(mLowRamComposeView);
@@ -1012,14 +1004,14 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
                 mLowRamComposeView,
                 formattedMem,
                 () -> {
-                    if (mTerminalView != null) mTerminalView.requestFocus();
+                    focusTerminalView();
                     return Unit.INSTANCE;
                 },
                 () -> {
                     if (mPreferences != null) {
                         mPreferences.setLowRamWarningDismissed(true);
                     }
-                    if (mTerminalView != null) mTerminalView.requestFocus();
+                    focusTerminalView();
                     return Unit.INSTANCE;
                 }
             );
@@ -1044,88 +1036,84 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
 
 
 
-    @Override
-    public void onCreateContextMenu(ContextMenu menu, View v, ContextMenuInfo menuInfo) {
+    public void showTerminalContextMenu() {
+        if (mLowRamComposeView != null && mLowRamComposeView.getVisibility() == View.VISIBLE) return;
         TerminalSession currentSession = getCurrentSession();
-        if (currentSession == null) return;
+        if (currentSession == null || mTerminalView == null || mTvDialogComposeView == null) return;
 
-        boolean autoFillEnabled = mTerminalView.isAutoFillEnabled();
+        TvTerminalMenuConfig config = new TvTerminalMenuConfig(
+            currentSession.getPid(),
+            currentSession.isRunning(),
+            !DataUtils.isNullOrEmpty(mTerminalView.getStoredSelectedText()),
+            mTerminalView.isAutoFillEnabled(),
+            mTerminalView.getKeepScreenOn()
+        );
 
-        menu.add(Menu.NONE, CONTEXT_MENU_SELECT_URL_ID, Menu.NONE, R.string.action_select_url);
-        menu.add(Menu.NONE, CONTEXT_MENU_SHARE_TRANSCRIPT_ID, Menu.NONE, R.string.action_share_transcript);
-        if (!DataUtils.isNullOrEmpty(mTerminalView.getStoredSelectedText()))
-            menu.add(Menu.NONE, CONTEXT_MENU_SHARE_SELECTED_TEXT, Menu.NONE, R.string.action_share_selected_text);
-        if (autoFillEnabled)
-            menu.add(Menu.NONE, CONTEXT_MENU_AUTOFILL_USERNAME, Menu.NONE, R.string.action_autofill_username);
-        if (autoFillEnabled)
-            menu.add(Menu.NONE, CONTEXT_MENU_AUTOFILL_PASSWORD, Menu.NONE, R.string.action_autofill_password);
-        menu.add(Menu.NONE, CONTEXT_MENU_RESET_TERMINAL_ID, Menu.NONE, R.string.action_reset_terminal);
-        menu.add(Menu.NONE, CONTEXT_MENU_KILL_PROCESS_ID, Menu.NONE, getResources().getString(R.string.action_kill_process, getCurrentSession().getPid())).setEnabled(currentSession.isRunning());
-        menu.add(Menu.NONE, CONTEXT_MENU_STYLING_ID, Menu.NONE, R.string.action_style_terminal);
-        menu.add(Menu.NONE, CONTEXT_MENU_TOGGLE_KEEP_SCREEN_ON, Menu.NONE, R.string.action_toggle_keep_screen_on).setCheckable(true).setChecked(mPreferences.shouldKeepScreenOn());
-        menu.add(Menu.NONE, CONTEXT_MENU_HELP_ID, Menu.NONE, R.string.action_open_help);
-        menu.add(Menu.NONE, CONTEXT_MENU_SETTINGS_ID, Menu.NONE, R.string.action_open_settings);
-        menu.add(Menu.NONE, CONTEXT_MENU_REPORT_ID, Menu.NONE, R.string.action_report_issue);
+        TvStylingDialogHost.showTerminalMenu(
+            mTvDialogComposeView,
+            config,
+            action -> {
+                TerminalSession session = getCurrentSession();
+                switch (action) {
+                    case SELECT_URL:
+                        mTermuxTerminalViewClient.showUrlSelection();
+                        focusTerminalView();
+                        break;
+                    case SHARE_TRANSCRIPT:
+                        mTermuxTerminalViewClient.shareSessionTranscript();
+                        focusTerminalView();
+                        break;
+                    case SHARE_SELECTED_TEXT:
+                        mTermuxTerminalViewClient.shareSelectedText();
+                        focusTerminalView();
+                        break;
+                    case AUTOFILL_USERNAME:
+                        mTerminalView.requestAutoFillUsername();
+                        focusTerminalView();
+                        break;
+                    case AUTOFILL_PASSWORD:
+                        mTerminalView.requestAutoFillPassword();
+                        focusTerminalView();
+                        break;
+                    case RESET_TERMINAL:
+                        onResetTerminalSession(session);
+                        focusTerminalView();
+                        break;
+                    case KILL_PROCESS:
+                        showKillSessionDialog(session);
+                        break;
+                    case STYLING:
+                        showStylingDialog();
+                        break;
+                    case HELP:
+                        ActivityUtils.startActivity(this, new Intent(this, HelpActivity.class));
+                        break;
+                    case SETTINGS:
+                        ActivityUtils.startActivity(this, new Intent(this, SettingsActivity.class));
+                        break;
+                    case REPORT_ISSUE:
+                        mTermuxTerminalViewClient.reportIssueFromTranscript();
+                        break;
+                }
+                return Unit.INSTANCE;
+            },
+            this::toggleKeepScreenOn,
+            () -> {
+                focusTerminalView();
+                return Unit.INSTANCE;
+            },
+            () -> {
+                if (mTerminalView != null) mTerminalView.unsetStoredSelectedText();
+                return Unit.INSTANCE;
+            }
+        );
     }
 
-    /** Hook system menu to show context menu instead. */
+    /** Hook system menu to show modern Compose for TV terminal menu instead. */
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
-        mTerminalView.showContextMenu();
+        showTerminalContextMenu();
         return false;
-    }
-
-    @Override
-    public boolean onContextItemSelected(MenuItem item) {
-        TerminalSession session = getCurrentSession();
-
-        switch (item.getItemId()) {
-            case CONTEXT_MENU_SELECT_URL_ID:
-                mTermuxTerminalViewClient.showUrlSelection();
-                return true;
-            case CONTEXT_MENU_SHARE_TRANSCRIPT_ID:
-                mTermuxTerminalViewClient.shareSessionTranscript();
-                return true;
-            case CONTEXT_MENU_SHARE_SELECTED_TEXT:
-                mTermuxTerminalViewClient.shareSelectedText();
-                return true;
-            case CONTEXT_MENU_AUTOFILL_USERNAME:
-                mTerminalView.requestAutoFillUsername();
-                return true;
-            case CONTEXT_MENU_AUTOFILL_PASSWORD:
-                mTerminalView.requestAutoFillPassword();
-                return true;
-            case CONTEXT_MENU_RESET_TERMINAL_ID:
-                onResetTerminalSession(session);
-                return true;
-            case CONTEXT_MENU_KILL_PROCESS_ID:
-                showKillSessionDialog(session);
-                return true;
-            case CONTEXT_MENU_STYLING_ID:
-                showStylingDialog();
-                return true;
-            case CONTEXT_MENU_TOGGLE_KEEP_SCREEN_ON:
-                toggleKeepScreenOn();
-                return true;
-            case CONTEXT_MENU_HELP_ID:
-                ActivityUtils.startActivity(this, new Intent(this, HelpActivity.class));
-                return true;
-            case CONTEXT_MENU_SETTINGS_ID:
-                ActivityUtils.startActivity(this, new Intent(this, SettingsActivity.class));
-                return true;
-            case CONTEXT_MENU_REPORT_ID:
-                mTermuxTerminalViewClient.reportIssueFromTranscript();
-                return true;
-            default:
-                return super.onContextItemSelected(item);
-        }
-    }
-
-    @Override
-    public void onContextMenuClosed(Menu menu) {
-        super.onContextMenuClosed(menu);
-        // onContextMenuClosed() is triggered twice if back button is pressed to dismiss instead of tap for some reason
-        mTerminalView.onContextMenuClosed(menu);
     }
 
     private void showKillSessionDialog(TerminalSession session) {
@@ -1223,14 +1211,11 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
             }
         );
     }
-    private void toggleKeepScreenOn() {
-        if (mTerminalView.getKeepScreenOn()) {
-            mTerminalView.setKeepScreenOn(false);
-            mPreferences.setKeepScreenOn(false);
-        } else {
-            mTerminalView.setKeepScreenOn(true);
-            mPreferences.setKeepScreenOn(true);
-        }
+    private boolean toggleKeepScreenOn() {
+        boolean nextState = !mTerminalView.getKeepScreenOn();
+        mTerminalView.setKeepScreenOn(nextState);
+        mPreferences.setKeepScreenOn(nextState);
+        return nextState;
     }
 
 
