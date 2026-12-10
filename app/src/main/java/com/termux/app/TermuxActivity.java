@@ -47,6 +47,7 @@ import com.termux.shared.activity.media.AppCompatActivityUtils;
 import com.termux.shared.data.IntentUtils;
 import com.termux.shared.android.PermissionUtils;
 import com.termux.shared.data.DataUtils;
+import com.termux.shared.interact.ShareUtils;
 import com.termux.shared.termux.TermuxConstants;
 import com.termux.shared.termux.TermuxConstants.TERMUX_APP.TERMUX_ACTIVITY;
 import com.termux.app.activities.HelpActivity;
@@ -79,6 +80,7 @@ import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.viewpager.widget.ViewPager;
 
 import java.util.Arrays;
+import java.util.List;
 
 import kotlin.Unit;
 
@@ -1057,7 +1059,6 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
                 switch (action) {
                     case SELECT_URL:
                         mTermuxTerminalViewClient.showUrlSelection();
-                        focusTerminalView();
                         break;
                     case SHARE_TRANSCRIPT:
                         mTermuxTerminalViewClient.shareSessionTranscript();
@@ -1114,6 +1115,22 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
     public boolean onCreateOptionsMenu(Menu menu) {
         showTerminalContextMenu();
         return false;
+    }
+
+    public void showUrlSelectionDialog(@NonNull List<String> urls) {
+        if (mTvDialogComposeView == null) return;
+        TvStylingDialogHost.showUrlSelection(
+            mTvDialogComposeView,
+            urls,
+            url -> {
+                ShareUtils.openUrl(this, url);
+                return Unit.INSTANCE;
+            },
+            () -> {
+                focusTerminalView();
+                return Unit.INSTANCE;
+            }
+        );
     }
 
     private void showKillSessionDialog(TerminalSession session) {

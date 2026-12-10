@@ -249,4 +249,71 @@ class TvStylingDialogOverlayTest {
         composeRule.waitForIdle()
         assertTrue(dismissed)
     }
+
+    @Test
+    fun tvUrlSelectionOverlayShowsEmptyStateAndDismisses() {
+        val context = RuntimeEnvironment.getApplication()
+        var dismissed = false
+
+        composeRule.setContent {
+            TermuxTvTheme {
+                TvUrlSelectionOverlay(
+                    urls = emptyList(),
+                    onOpenUrl = {},
+                    onDismiss = { dismissed = true }
+                )
+            }
+        }
+        composeRule.mainClock.advanceTimeByFrame()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag("tv_url_selection_overlay").assertIsDisplayed()
+        composeRule.onNodeWithTag("tv_url_selection_empty").assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.title_select_url_none_found)).assertIsDisplayed()
+
+        composeRule.onNodeWithTag("tv_url_selection_close_button")
+            .assertIsFocused()
+            .performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.waitForIdle()
+        assertTrue(dismissed)
+    }
+
+    @Test
+    fun tvUrlSelectionOverlayFocusesOpenButtonWithoutOverflowAndInvokesActions() {
+        val opened = mutableListOf<String>()
+        var dismissed = false
+        val urls = listOf("https://termux.dev", "https://example.org/tv")
+
+        composeRule.setContent {
+            TermuxTvTheme {
+                TvUrlSelectionOverlay(
+                    urls = urls,
+                    onOpenUrl = { opened.add(it) },
+                    onDismiss = { dismissed = true }
+                )
+            }
+        }
+        composeRule.mainClock.advanceTimeByFrame()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag("tv_url_selection_overlay").assertIsDisplayed()
+        composeRule.onNodeWithTag("tv_url_selection_open_0")
+            .assertIsDisplayed()
+            .assertIsFocused()
+
+        val overlayBounds = composeRule.onNodeWithTag("tv_url_selection_overlay").fetchSemanticsNode().boundsInRoot
+        val openBounds = composeRule.onNodeWithTag("tv_url_selection_open_0").fetchSemanticsNode().boundsInRoot
+        assertTrue(openBounds.left >= overlayBounds.left)
+        assertTrue(openBounds.right <= overlayBounds.right)
+
+        composeRule.onNodeWithTag("tv_url_selection_open_0")
+            .performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.waitForIdle()
+        assertEquals(listOf("https://termux.dev"), opened)
+
+        composeRule.onNodeWithTag("tv_url_selection_close_button")
+            .performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.waitForIdle()
+        assertTrue(dismissed)
+    }
 }

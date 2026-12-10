@@ -10,15 +10,20 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -31,6 +36,7 @@ import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.LinkOff
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Person
@@ -234,6 +240,74 @@ object TvStylingDialogHost {
                         onDismiss()
                         onAfterMenuClose()
                     }
+                )
+            }
+        }
+        composeView.requestFocus()
+    }
+
+    @JvmStatic
+    fun showUrlSelection(
+        composeView: ComposeView,
+        urls: List<String>,
+        onOpenExternalUrl: (String) -> Unit,
+        onDismiss: () -> Unit
+    ) {
+        composeView.setViewCompositionStrategy(
+            ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
+        )
+        composeView.visibility = View.VISIBLE
+        composeView.setContent {
+            TermuxTvTheme {
+                TvUrlSelectionOverlay(
+                    urls = urls,
+                    onOpenUrl = { url ->
+                        if (TermuxWebViewHelper.isHttpOrHttpsUrl(url)) {
+                            showWebViewer(
+                                composeView = composeView,
+                                title = url,
+                                url = url,
+                                onOpenInBrowser = onOpenExternalUrl,
+                                onDismiss = onDismiss
+                            )
+                        } else {
+                            hide(composeView)
+                            onOpenExternalUrl(url)
+                            onDismiss()
+                        }
+                    },
+                    onDismiss = {
+                        hide(composeView)
+                        onDismiss()
+                    }
+                )
+            }
+        }
+        composeView.requestFocus()
+    }
+
+    @JvmStatic
+    fun showWebViewer(
+        composeView: ComposeView,
+        title: String,
+        url: String,
+        onOpenInBrowser: (String) -> Unit,
+        onDismiss: () -> Unit
+    ) {
+        composeView.setViewCompositionStrategy(
+            ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
+        )
+        composeView.visibility = View.VISIBLE
+        composeView.setContent {
+            TermuxTvTheme {
+                TvWebViewerOverlay(
+                    initialTitle = title,
+                    initialUrl = url,
+                    onClose = {
+                        hide(composeView)
+                        onDismiss()
+                    },
+                    onOpenInBrowser = onOpenInBrowser
                 )
             }
         }
@@ -1021,4 +1095,263 @@ fun TvTerminalMenuOverlay(
         }
     }
 }
+}
+
+@OptIn(ExperimentalComposeUiApi::class)
+@Composable
+fun TvUrlSelectionOverlay(
+    urls: List<String>,
+    onOpenUrl: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val firstOpenFocusRequester = remember { FocusRequester() }
+    val closeFocusRequester = remember { FocusRequester() }
+    val listState = rememberLazyListState()
+    val noScale = OutlinedButtonDefaults.scale(
+        focusedScale = 1.0f,
+        pressedScale = 1.0f
+    )
+
+    LaunchedEffect(urls) {
+        withFrameNanos { }
+        val target = if (urls.isEmpty()) closeFocusRequester else firstOpenFocusRequester
+        runCatching { target.requestFocus() }
+        Unit
+    }
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false
+        )
+    ) {
+        BackHandler(enabled = true) {
+            onDismiss()
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color(0xCC000000))
+                .focusProperties {
+                    onExit = { cancelFocusChange() }
+                }
+                .focusGroup()
+                .padding(horizontal = 40.dp, vertical = 24.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Surface(
+                modifier = Modifier
+                    .widthIn(min = 420.dp, max = 660.dp)
+                    .heightIn(max = 540.dp)
+                    .testTag("tv_url_selection_overlay"),
+                shape = RoundedCornerShape(20.dp),
+                colors = SurfaceDefaults.colors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                ),
+                border = Border(
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.border)
+                ),
+                tonalElevation = 8.dp
+            ) {
+                Column(
+                    modifier = Modifier.padding(24.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        Surface(
+                            modifier = Modifier.size(48.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = SurfaceDefaults.colors(
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        ) {
+                            Box(
+                                modifier = Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = if (urls.isEmpty()) Icons.Rounded.LinkOff else Icons.Rounded.Link,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
+                        }
+
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.action_select_url),
+                                style = MaterialTheme.typography.headlineMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            if (urls.isNotEmpty()) {
+                                Text(
+                                    text = stringResource(R.string.title_select_url_dialog),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+
+                    if (urls.isEmpty()) {
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("tv_url_selection_empty"),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = SurfaceDefaults.colors(
+                                containerColor = MaterialTheme.colorScheme.background,
+                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                            ),
+                            border = Border(
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.border.copy(alpha = 0.7f))
+                            )
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.LinkOff,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Text(
+                                    text = stringResource(R.string.title_select_url_none_found),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    } else {
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(1f, fill = false),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = SurfaceDefaults.colors(
+                                containerColor = MaterialTheme.colorScheme.background,
+                                contentColor = MaterialTheme.colorScheme.onSurface
+                            ),
+                            border = Border(
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.border.copy(alpha = 0.7f))
+                            )
+                        ) {
+                            LazyColumn(
+                                state = listState,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(10.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                itemsIndexed(urls, key = { idx, url -> "$idx:$url" }) { idx, url ->
+                                    Surface(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = RoundedCornerShape(12.dp),
+                                        colors = SurfaceDefaults.colors(
+                                            containerColor = MaterialTheme.colorScheme.surface,
+                                            contentColor = MaterialTheme.colorScheme.onSurface
+                                        ),
+                                        border = Border(
+                                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.border.copy(alpha = 0.5f))
+                                        )
+                                    ) {
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(horizontal = 14.dp, vertical = 10.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                        ) {
+                                            Text(
+                                                text = url,
+                                                fontFamily = FontFamily.Monospace,
+                                                fontSize = 13.sp,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                maxLines = 2,
+                                                overflow = TextOverflow.Ellipsis,
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .testTag("tv_url_selection_text_$idx")
+                                            )
+
+                                            OutlinedButton(
+                                                onClick = { onOpenUrl(url) },
+                                                scale = noScale,
+                                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                                                colors = OutlinedButtonDefaults.colors(
+                                                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+                                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                    focusedContainerColor = MaterialTheme.colorScheme.primary,
+                                                    focusedContentColor = MaterialTheme.colorScheme.onPrimary,
+                                                    pressedContainerColor = MaterialTheme.colorScheme.primary,
+                                                    pressedContentColor = MaterialTheme.colorScheme.onPrimary
+                                                ),
+                                                modifier = Modifier
+                                                    .then(
+                                                        if (idx == 0) {
+                                                            Modifier.focusRequester(firstOpenFocusRequester)
+                                                        } else {
+                                                            Modifier
+                                                        }
+                                                    )
+                                                    .testTag("tv_url_selection_open_$idx")
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(16.dp)
+                                                )
+                                                Spacer(modifier = Modifier.width(6.dp))
+                                                Text(
+                                                    text = stringResource(R.string.action_open_url),
+                                                    maxLines = 1
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        OutlinedButton(
+                            onClick = onDismiss,
+                            scale = noScale,
+                            modifier = Modifier
+                                .then(
+                                    if (urls.isEmpty()) {
+                                        Modifier.focusRequester(closeFocusRequester)
+                                    } else {
+                                        Modifier
+                                    }
+                                )
+                                .testTag("tv_url_selection_close_button")
+                        ) {
+                            Text(text = stringResource(R.string.action_more_menu_close))
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
