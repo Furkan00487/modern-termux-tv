@@ -92,6 +92,13 @@ import com.termux.R
 import com.termux.shared.termux.TermuxConstants
 import com.termux.shared.webkit.TermuxWebViewHelper
 
+internal fun FocusRequester.requestFocusSafely() {
+    try {
+        requestFocus().let { }
+    } catch (_: Throwable) {
+    }
+}
+
 /**
  * Reusable Compose for TV dialog overlay host for terminal dialogs in {@link com.termux.app.TermuxActivity}.
  */
@@ -335,7 +342,7 @@ fun TvStylingDialogOverlay(
 
     LaunchedEffect(Unit) {
         withFrameNanos { }
-        runCatching { installFocusRequester.requestFocus() }
+        installFocusRequester.requestFocusSafely()
     }
 
     Box(
@@ -490,7 +497,7 @@ fun TvReportIssueConfirmationOverlay(
 
     LaunchedEffect(Unit) {
         withFrameNanos { }
-        runCatching { includeFocusRequester.requestFocus() }
+        includeFocusRequester.requestFocusSafely()
     }
 
     Box(
@@ -633,7 +640,7 @@ fun TvKillSessionConfirmationOverlay(
 
     LaunchedEffect(Unit) {
         withFrameNanos { }
-        runCatching { cancelFocusRequester.requestFocus() }
+        cancelFocusRequester.requestFocusSafely()
     }
 
     Box(
@@ -823,7 +830,7 @@ fun TvTerminalMenuOverlay(
 
     LaunchedEffect(Unit) {
         withFrameNanos { }
-        runCatching { firstItemFocusRequester.requestFocus() }
+        firstItemFocusRequester.requestFocusSafely()
     }
 
     val rows = buildList {
@@ -1115,8 +1122,7 @@ fun TvUrlSelectionOverlay(
     LaunchedEffect(urls) {
         withFrameNanos { }
         val target = if (urls.isEmpty()) closeFocusRequester else firstOpenFocusRequester
-        runCatching { target.requestFocus() }
-        Unit
+        target.requestFocusSafely()
     }
 
     Dialog(

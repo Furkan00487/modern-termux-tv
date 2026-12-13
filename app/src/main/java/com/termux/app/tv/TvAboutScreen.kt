@@ -505,7 +505,7 @@ fun TvSystemReportOverlay(
 
                         LaunchedEffect(Unit) {
                             withFrameNanos { }
-                            runCatching { markdownFocus.requestFocus() }
+                            markdownFocus.requestFocusSafely()
                         }
 
                         Box(
@@ -624,7 +624,7 @@ fun TvSystemReportOverlay(
                                         LaunchedEffect(Unit) {
                                             requestedSummaryFocus = true
                                             withFrameNanos { }
-                                            runCatching { reportStartFocus.requestFocus() }
+                                            reportStartFocus.requestFocusSafely()
                                         }
                                     }
                                     val rowModifier = Modifier
@@ -757,9 +757,10 @@ fun TvWebViewerContent(
 
     DisposableEffect(webView) {
         onDispose {
-            runCatching {
+            try {
                 webView.stopLoading()
                 webView.destroy()
+            } catch (_: Throwable) {
             }
         }
     }
@@ -774,7 +775,7 @@ fun TvWebViewerContent(
 
     LaunchedEffect(Unit) {
         withFrameNanos { }
-        runCatching { closeFocus.requestFocus() }
+        closeFocus.requestFocusSafely()
     }
 
     Column(

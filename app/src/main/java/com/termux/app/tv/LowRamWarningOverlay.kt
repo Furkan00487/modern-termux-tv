@@ -97,7 +97,7 @@ fun LowRamWarningOverlay(
 
     LaunchedEffect(Unit) {
         withFrameNanos { }
-        runCatching { okFocusRequester.requestFocus() }
+        okFocusRequester.requestFocusSafely()
     }
 
     Dialog(

@@ -954,7 +954,6 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
 
 
 
-    @SuppressLint("RtlHardcoded")
     @Override
     public void onBackPressed() {
         if (mTvDialogComposeView != null && mTvDialogComposeView.getVisibility() == View.VISIBLE) {
@@ -964,7 +963,7 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         } else if (mLowRamComposeView != null && mLowRamComposeView.getVisibility() == View.VISIBLE) {
             LowRamWarningHost.hide(mLowRamComposeView);
             focusTerminalView();
-        } else if (getDrawer().isDrawerOpen(Gravity.LEFT)) {
+        } else if (getDrawer().isDrawerOpen(Gravity.START)) {
             getDrawer().closeDrawers();
         } else if (mTvActionBarComposeView != null && mTvActionBarComposeView.hasFocus()) {
             focusTerminalView();

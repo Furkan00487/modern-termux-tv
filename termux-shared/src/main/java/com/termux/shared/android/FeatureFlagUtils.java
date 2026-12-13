@@ -10,6 +10,7 @@ import com.termux.shared.logger.Logger;
 import com.termux.shared.reflection.ReflectionUtils;
 
 import java.lang.reflect.Method;
+import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -85,14 +86,21 @@ public class FeatureFlagUtils {
     /**
      * Get all feature flags in their raw form.
      */
-    @SuppressWarnings("unchecked")
     public static Map<String, String> getAllFeatureFlags() {
         ReflectionUtils.bypassHiddenAPIReflectionRestrictions();
         try {
             @SuppressLint("PrivateApi") Class<?> clazz = Class.forName(FEATURE_FLAGS_CLASS);
             Method getAllFeatureFlagsMethod = ReflectionUtils.getDeclaredMethod(clazz, "getAllFeatureFlags");
             if (getAllFeatureFlagsMethod == null) return null;
-            return (Map<String, String>) ReflectionUtils.invokeMethod(getAllFeatureFlagsMethod, null).value;
+            Object rawFlags = ReflectionUtils.invokeMethod(getAllFeatureFlagsMethod, null).value;
+            if (!(rawFlags instanceof Map<?, ?>)) return null;
+            Map<String, String> featureFlags = new HashMap<>();
+            for (Map.Entry<?, ?> entry : ((Map<?, ?>) rawFlags).entrySet()) {
+                if (entry.getKey() instanceof String && entry.getValue() instanceof String) {
+                    featureFlags.put((String) entry.getKey(), (String) entry.getValue());
+                }
+            }
+            return featureFlags;
         } catch (Exception e) {
             // ClassCastException may be thrown
             Logger.logStackTraceWithMessage(LOG_TAG, "Failed to get all feature flags", e);

@@ -167,7 +167,10 @@ fun TvReportScreen(
 
     LaunchedEffect(Unit) {
         withFrameNanos { }
-        runCatching { primaryActionFocus.requestFocus() }
+        try {
+            primaryActionFocus.requestFocus().let { }
+        } catch (_: Throwable) {
+        }
     }
 
     Surface(

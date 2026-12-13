@@ -117,7 +117,7 @@ fun TvSettingsScreen(onBack: () -> Unit) {
     val rightPaneFocus = remember(selectedSection) { FocusRequester() }
     LaunchedEffect(Unit) {
         withFrameNanos { }
-        runCatching { initialRailFocus.requestFocus() }
+        initialRailFocus.requestFocusSafely()
     }
 
     BackHandler(enabled = activePicker == null && !showSystemReport && activeWebPage == null) {
@@ -156,7 +156,7 @@ fun TvSettingsScreen(onBack: () -> Unit) {
                         when (event.key) {
                             Key.DirectionRight -> {
                                 if (event.type == KeyEventType.KeyDown) {
-                                    runCatching { rightPaneFocus.requestFocus() }
+                                    rightPaneFocus.requestFocusSafely()
                                 }
                                 true
                             }
@@ -197,7 +197,7 @@ fun TvSettingsScreen(onBack: () -> Unit) {
                             .onPreviewKeyEvent { event ->
                                 if (event.key == Key.DirectionRight) {
                                     if (event.type == KeyEventType.KeyDown) {
-                                        runCatching { rightPaneFocus.requestFocus() }
+                                        rightPaneFocus.requestFocusSafely()
                                     }
                                     true
                                 } else {
@@ -424,7 +424,7 @@ private fun SettingsToggleAndPickerPane(
             item(key = "log_level") {
                 ListItem(
                     selected = false,
-                    onClick = onOpenLogLevel!!,
+                    onClick = onOpenLogLevel,
                     modifier = Modifier
                         .widthIn(max = 600.dp)
                         .let {
@@ -440,7 +440,7 @@ private fun SettingsToggleAndPickerPane(
                     },
                     supportingContent = {
                         Text(
-                            text = currentLogLevelLabel!!,
+                            text = currentLogLevelLabel,
                             style = MaterialTheme.typography.bodyMedium
                         )
                     },
@@ -511,7 +511,7 @@ private fun LogLevelPickerOverlay(
 
         LaunchedEffect(selectedValue, options) {
             withFrameNanos { }
-            runCatching { selectedFocus.requestFocus() }
+            selectedFocus.requestFocusSafely()
         }
 
         Box(
