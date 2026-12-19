@@ -54,10 +54,10 @@ object LowRamWarningHost {
         composeView: ComposeView,
         formattedMemory: String,
         onDismiss: () -> Unit,
-        onDontShowAgain: () -> Unit
+        onDontShowAgain: () -> Unit,
     ) {
         composeView.setViewCompositionStrategy(
-            ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
+            ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed,
         )
         composeView.visibility = View.VISIBLE
         composeView.setContent {
@@ -71,7 +71,7 @@ object LowRamWarningHost {
                     onDontShowAgain = {
                         hide(composeView)
                         onDontShowAgain()
-                    }
+                    },
                 )
             }
         }
@@ -91,7 +91,7 @@ object LowRamWarningHost {
 fun LowRamWarningOverlay(
     formattedMemory: String,
     onDismiss: () -> Unit,
-    onDontShowAgain: () -> Unit
+    onDontShowAgain: () -> Unit,
 ) {
     val okFocusRequester = remember { FocusRequester() }
 
@@ -104,8 +104,8 @@ fun LowRamWarningOverlay(
         onDismissRequest = onDismiss,
         properties = DialogProperties(
             usePlatformDefaultWidth = false,
-            decorFitsSystemWindows = false
-        )
+            decorFitsSystemWindows = false,
+        ),
     ) {
         BackHandler(enabled = true) {
             onDismiss()
@@ -120,20 +120,22 @@ fun LowRamWarningOverlay(
                     val isBackKey = event.key == Key.Back || event.key == Key.Escape
                     when {
                         isBackKey && event.type == KeyEventType.KeyDown -> true
+
                         isBackKey && event.type == KeyEventType.KeyUp -> {
                             onDismiss()
                             true
                         }
+
                         else -> false
                     }
                 },
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.Center,
         ) {
             Surface(
                 shape = RoundedCornerShape(20.dp),
                 colors = SurfaceDefaults.colors(
                     containerColor = MaterialTheme.colorScheme.surface,
-                    contentColor = MaterialTheme.colorScheme.onSurface
+                    contentColor = MaterialTheme.colorScheme.onSurface,
                 ),
                 border = Border(BorderStroke(1.dp, MaterialTheme.colorScheme.border)),
                 tonalElevation = 8.dp,
@@ -143,43 +145,43 @@ fun LowRamWarningOverlay(
                         onExit = { cancelFocusChange() }
                     }
                     .focusGroup()
-                    .testTag("tv_low_ram_warning_dialog")
+                    .testTag("tv_low_ram_warning_dialog"),
             ) {
                 Column(
                     modifier = Modifier.padding(32.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     Text(
                         text = stringResource(R.string.title_low_ram_warning),
                         style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.tertiary
+                        color = MaterialTheme.colorScheme.tertiary,
                     )
 
                     Text(
                         text = stringResource(R.string.msg_low_ram_warning, formattedMemory),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.widthIn(max = 560.dp)
+                        modifier = Modifier.widthIn(max = 560.dp),
                     )
 
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
                         Button(
                             onClick = onDismiss,
                             modifier = Modifier
                                 .focusRequester(okFocusRequester)
-                                .testTag("tv_low_ram_warning_ok")
+                                .testTag("tv_low_ram_warning_ok"),
                         ) {
                             Text(text = stringResource(R.string.action_ok))
                         }
 
                         OutlinedButton(
                             onClick = onDontShowAgain,
-                            modifier = Modifier.testTag("tv_low_ram_warning_dont_show_again")
+                            modifier = Modifier.testTag("tv_low_ram_warning_dont_show_again"),
                         ) {
                             Text(text = stringResource(R.string.action_dont_show_again))
                         }

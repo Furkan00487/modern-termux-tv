@@ -52,7 +52,7 @@ class TermuxReportActivity : ComponentActivity() {
                 override fun handleOnBackPressed() {
                     finishAndRemoveTask()
                 }
-            }
+            },
         )
 
         val bundle = savedInstanceState ?: intent?.extras
@@ -103,7 +103,7 @@ class TermuxReportActivity : ComponentActivity() {
                     ReportInfo::class.java.simpleName,
                     filePath,
                     ReportInfo::class.java,
-                    false
+                    false,
                 )
                 if (result.error != null) {
                     Logger.logErrorExtended(LOG_TAG, result.error.toString())
@@ -142,14 +142,14 @@ class TermuxReportActivity : ComponentActivity() {
                             ShareUtils.shareText(
                                 this@TermuxReportActivity,
                                 getString(com.termux.shared.R.string.title_report_text),
-                                fullMarkdown
+                                fullMarkdown,
                             )
                         } catch (e: ActivityNotFoundException) {
                             Logger.logError(LOG_TAG, "No share target available: ${e.message}")
                             Logger.showToast(this@TermuxReportActivity, getString(R.string.report_action_share), true)
                         }
                     },
-                    onSaveToFile = { requestOrSaveReport() }
+                    onSaveToFile = { requestOrSaveReport() },
                 )
             }
         }
@@ -186,8 +186,10 @@ class TermuxReportActivity : ComponentActivity() {
         val filePath = loaded.reportSaveFilePath ?: return
         val extRoot = Environment.getExternalStorageDirectory().absolutePath
         val needsStoragePermission =
-            (FileUtils.isPathInDirPath(filePath, extRoot, true) ||
-                FileUtils.isPathInDirPath(filePath, "/sdcard", true)) &&
+            (
+                FileUtils.isPathInDirPath(filePath, extRoot, true) ||
+                    FileUtils.isPathInDirPath(filePath, "/sdcard", true)
+                ) &&
                 !PermissionUtils.checkPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE)
 
         if (needsStoragePermission) {

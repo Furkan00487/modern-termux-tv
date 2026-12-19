@@ -19,25 +19,25 @@ enum class SettingsSection {
     ADDON_FLOAT,
     ADDON_TASKER,
     ADDON_WIDGET,
-    ABOUT
+    ABOUT,
 }
 
 data class SettingsCategoryItem(
     val section: SettingsSection,
     val title: String,
-    val subtitle: String
+    val subtitle: String,
 )
 
 data class ToggleSettingState(
     val key: String,
     val title: String,
     val summary: String,
-    val checked: Boolean
+    val checked: Boolean,
 )
 
 data class PickerOption(
     val value: String,
-    val label: String
+    val label: String,
 )
 
 data class TvSessionItem(
@@ -46,12 +46,12 @@ data class TvSessionItem(
     val displayTitle: String,
     val isCurrent: Boolean,
     val isRunning: Boolean,
-    val exitStatus: Int
+    val exitStatus: Int,
 )
 
 data class TvWebPage(
     val title: String,
-    val url: String
+    val url: String,
 )
 
 typealias TvAboutInfo = com.termux.shared.termux.TermuxAboutInfo

@@ -160,7 +160,7 @@ class TvSettingsScreenTest {
         val cancelHeightDp = with(composeRule.density) { cancelButtonNode.size.height.toDp() }
         assertTrue(
             "Expected cancel button height >= 36.dp on 540dp TV viewport, got $cancelHeightDp",
-            cancelHeightDp >= 36.dp
+            cancelHeightDp >= 36.dp,
         )
 
         val cancelLabelNode = composeRule.onNodeWithText(context.getString(R.string.action_cancel))

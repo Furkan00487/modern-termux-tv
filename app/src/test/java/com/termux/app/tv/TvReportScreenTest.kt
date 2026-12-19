@@ -50,7 +50,7 @@ class TvReportScreenTest {
                     saveFilePath = "/storage/emulated/0/report.log",
                     onBack = {},
                     onShareFullReport = {},
-                    onSaveToFile = {}
+                    onSaveToFile = {},
                 )
             }
         }

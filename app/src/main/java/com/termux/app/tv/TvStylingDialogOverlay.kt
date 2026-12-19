@@ -107,10 +107,10 @@ object TvStylingDialogHost {
     fun show(
         composeView: ComposeView,
         onInstall: () -> Unit,
-        onDismiss: () -> Unit
+        onDismiss: () -> Unit,
     ) {
         composeView.setViewCompositionStrategy(
-            ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
+            ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed,
         )
         composeView.visibility = View.VISIBLE
         composeView.setContent {
@@ -123,7 +123,7 @@ object TvStylingDialogHost {
                     onDismiss = {
                         hide(composeView)
                         onDismiss()
-                    }
+                    },
                 )
             }
         }
@@ -135,10 +135,10 @@ object TvStylingDialogHost {
         composeView: ComposeView,
         onIncludeDebug: () -> Unit,
         onExcludeDebug: () -> Unit,
-        onDismiss: () -> Unit
+        onDismiss: () -> Unit,
     ) {
         composeView.setViewCompositionStrategy(
-            ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
+            ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed,
         )
         composeView.visibility = View.VISIBLE
         composeView.setContent {
@@ -155,7 +155,7 @@ object TvStylingDialogHost {
                     onDismiss = {
                         hide(composeView)
                         onDismiss()
-                    }
+                    },
                 )
             }
         }
@@ -167,10 +167,10 @@ object TvStylingDialogHost {
         composeView: ComposeView,
         pid: Int,
         onConfirm: () -> Unit,
-        onDismiss: () -> Unit
+        onDismiss: () -> Unit,
     ) {
         composeView.setViewCompositionStrategy(
-            ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
+            ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed,
         )
         composeView.visibility = View.VISIBLE
         composeView.setContent {
@@ -184,7 +184,7 @@ object TvStylingDialogHost {
                     onDismiss = {
                         hide(composeView)
                         onDismiss()
-                    }
+                    },
                 )
             }
         }
@@ -197,10 +197,10 @@ object TvStylingDialogHost {
         title: String,
         url: String,
         onOpenInBrowser: (String) -> Unit,
-        onClose: () -> Unit
+        onClose: () -> Unit,
     ) {
         composeView.setViewCompositionStrategy(
-            ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
+            ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed,
         )
         composeView.visibility = View.VISIBLE
         composeView.setContent {
@@ -212,7 +212,7 @@ object TvStylingDialogHost {
                         hide(composeView)
                         onClose()
                     },
-                    onOpenInBrowser = onOpenInBrowser
+                    onOpenInBrowser = onOpenInBrowser,
                 )
             }
         }
@@ -226,10 +226,10 @@ object TvStylingDialogHost {
         onAction: (TvTerminalMenuAction) -> Unit,
         onToggleKeepScreenOn: () -> Boolean,
         onDismiss: () -> Unit,
-        onAfterMenuClose: () -> Unit
+        onAfterMenuClose: () -> Unit,
     ) {
         composeView.setViewCompositionStrategy(
-            ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
+            ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed,
         )
         composeView.visibility = View.VISIBLE
         composeView.setContent {
@@ -246,7 +246,7 @@ object TvStylingDialogHost {
                         hide(composeView)
                         onDismiss()
                         onAfterMenuClose()
-                    }
+                    },
                 )
             }
         }
@@ -258,10 +258,10 @@ object TvStylingDialogHost {
         composeView: ComposeView,
         urls: List<String>,
         onOpenExternalUrl: (String) -> Unit,
-        onDismiss: () -> Unit
+        onDismiss: () -> Unit,
     ) {
         composeView.setViewCompositionStrategy(
-            ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
+            ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed,
         )
         composeView.visibility = View.VISIBLE
         composeView.setContent {
@@ -275,7 +275,7 @@ object TvStylingDialogHost {
                                 title = url,
                                 url = url,
                                 onOpenInBrowser = onOpenExternalUrl,
-                                onDismiss = onDismiss
+                                onDismiss = onDismiss,
                             )
                         } else {
                             hide(composeView)
@@ -286,7 +286,7 @@ object TvStylingDialogHost {
                     onDismiss = {
                         hide(composeView)
                         onDismiss()
-                    }
+                    },
                 )
             }
         }
@@ -299,10 +299,10 @@ object TvStylingDialogHost {
         title: String,
         url: String,
         onOpenInBrowser: (String) -> Unit,
-        onDismiss: () -> Unit
+        onDismiss: () -> Unit,
     ) {
         composeView.setViewCompositionStrategy(
-            ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
+            ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed,
         )
         composeView.visibility = View.VISIBLE
         composeView.setContent {
@@ -314,7 +314,7 @@ object TvStylingDialogHost {
                         hide(composeView)
                         onDismiss()
                     },
-                    onOpenInBrowser = onOpenInBrowser
+                    onOpenInBrowser = onOpenInBrowser,
                 )
             }
         }
@@ -333,7 +333,7 @@ object TvStylingDialogHost {
 @Composable
 fun TvStylingDialogOverlay(
     onInstall: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
 ) {
     val installFocusRequester = remember { FocusRequester() }
     val stylingHost = remember {
@@ -358,52 +358,54 @@ fun TvStylingDialogOverlay(
                 val isBackKey = event.key == Key.Back || event.key == Key.Escape
                 when {
                     isBackKey && event.type == KeyEventType.KeyDown -> true
+
                     isBackKey && event.type == KeyEventType.KeyUp -> {
                         onDismiss()
                         true
                     }
+
                     else -> false
                 }
             },
-        contentAlignment = Alignment.Center
+        contentAlignment = Alignment.Center,
     ) {
         Surface(
             shape = RoundedCornerShape(20.dp),
             colors = SurfaceDefaults.colors(
                 containerColor = MaterialTheme.colorScheme.surface,
-                contentColor = MaterialTheme.colorScheme.onSurface
+                contentColor = MaterialTheme.colorScheme.onSurface,
             ),
             border = Border(BorderStroke(1.dp, MaterialTheme.colorScheme.border)),
             tonalElevation = 8.dp,
             modifier = Modifier
                 .widthIn(max = 600.dp)
-                .testTag("tv_styling_dialog_overlay")
+                .testTag("tv_styling_dialog_overlay"),
         ) {
             Column(
                 modifier = Modifier.padding(32.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                     Surface(
                         shape = RoundedCornerShape(14.dp),
                         colors = SurfaceDefaults.colors(
                             containerColor = MaterialTheme.colorScheme.primaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                         ),
-                        modifier = Modifier.size(48.dp)
+                        modifier = Modifier.size(48.dp),
                     ) {
                         Box(
                             modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
+                            contentAlignment = Alignment.Center,
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Palette,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.size(24.dp)
+                                modifier = Modifier.size(24.dp),
                             )
                         }
                     }
@@ -411,7 +413,7 @@ fun TvStylingDialogOverlay(
                     Text(
                         text = stringResource(R.string.action_style_terminal),
                         style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
 
@@ -419,28 +421,28 @@ fun TvStylingDialogOverlay(
                     text = stringResource(R.string.error_styling_not_installed),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.widthIn(max = 560.dp)
+                    modifier = Modifier.widthIn(max = 560.dp),
                 )
 
                 Surface(
                     shape = RoundedCornerShape(12.dp),
                     colors = SurfaceDefaults.colors(
                         containerColor = MaterialTheme.colorScheme.background,
-                        contentColor = MaterialTheme.colorScheme.onSurface
+                        contentColor = MaterialTheme.colorScheme.onSurface,
                     ),
                     border = Border(BorderStroke(1.dp, MaterialTheme.colorScheme.border)),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Download,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(18.dp),
                         )
                         Text(
                             text = "$stylingHost • ${TermuxConstants.TERMUX_STYLING_PACKAGE_NAME}",
@@ -448,7 +450,7 @@ fun TvStylingDialogOverlay(
                             fontSize = 13.sp,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
@@ -457,18 +459,18 @@ fun TvStylingDialogOverlay(
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     Button(
                         onClick = onInstall,
                         modifier = Modifier
                             .focusRequester(installFocusRequester)
-                            .testTag("tv_styling_install_button")
+                            .testTag("tv_styling_install_button"),
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
                             contentDescription = null,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(18.dp),
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(text = stringResource(R.string.action_styling_install))
@@ -476,7 +478,7 @@ fun TvStylingDialogOverlay(
 
                     OutlinedButton(
                         onClick = onDismiss,
-                        modifier = Modifier.testTag("tv_styling_cancel_button")
+                        modifier = Modifier.testTag("tv_styling_cancel_button"),
                     ) {
                         Text(text = stringResource(android.R.string.cancel))
                     }
@@ -491,7 +493,7 @@ fun TvStylingDialogOverlay(
 fun TvReportIssueConfirmationOverlay(
     onIncludeDebug: () -> Unit,
     onExcludeDebug: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
 ) {
     val includeFocusRequester = remember { FocusRequester() }
 
@@ -513,52 +515,54 @@ fun TvReportIssueConfirmationOverlay(
                 val isBackKey = event.key == Key.Back || event.key == Key.Escape
                 when {
                     isBackKey && event.type == KeyEventType.KeyDown -> true
+
                     isBackKey && event.type == KeyEventType.KeyUp -> {
                         onDismiss()
                         true
                     }
+
                     else -> false
                 }
             },
-        contentAlignment = Alignment.Center
+        contentAlignment = Alignment.Center,
     ) {
         Surface(
             shape = RoundedCornerShape(20.dp),
             colors = SurfaceDefaults.colors(
                 containerColor = MaterialTheme.colorScheme.surface,
-                contentColor = MaterialTheme.colorScheme.onSurface
+                contentColor = MaterialTheme.colorScheme.onSurface,
             ),
             border = Border(BorderStroke(1.dp, MaterialTheme.colorScheme.border)),
             tonalElevation = 8.dp,
             modifier = Modifier
                 .widthIn(max = 680.dp)
-                .testTag("tv_report_issue_confirm_overlay")
+                .testTag("tv_report_issue_confirm_overlay"),
         ) {
             Column(
                 modifier = Modifier.padding(32.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                     Surface(
                         shape = RoundedCornerShape(14.dp),
                         colors = SurfaceDefaults.colors(
                             containerColor = MaterialTheme.colorScheme.primaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                         ),
-                        modifier = Modifier.size(48.dp)
+                        modifier = Modifier.size(48.dp),
                     ) {
                         Box(
                             modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
+                            contentAlignment = Alignment.Center,
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.BugReport,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.size(24.dp)
+                                modifier = Modifier.size(24.dp),
                             )
                         }
                     }
@@ -566,7 +570,7 @@ fun TvReportIssueConfirmationOverlay(
                     Text(
                         text = stringResource(R.string.action_report_issue),
                         style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
 
@@ -574,23 +578,23 @@ fun TvReportIssueConfirmationOverlay(
                     text = stringResource(R.string.msg_add_termux_debug_info),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.widthIn(max = 600.dp)
+                    modifier = Modifier.widthIn(max = 600.dp),
                 )
 
                 Surface(
                     shape = RoundedCornerShape(12.dp),
                     colors = SurfaceDefaults.colors(
                         containerColor = MaterialTheme.colorScheme.background,
-                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     ),
                     border = Border(BorderStroke(1.dp, MaterialTheme.colorScheme.border)),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(
                         text = stringResource(R.string.report_confirm_subtitle),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
                     )
                 }
 
@@ -599,27 +603,27 @@ fun TvReportIssueConfirmationOverlay(
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Button(
                         onClick = onIncludeDebug,
                         modifier = Modifier
                             .focusRequester(includeFocusRequester)
-                            .testTag("tv_report_confirm_include_debug_button")
+                            .testTag("tv_report_confirm_include_debug_button"),
                     ) {
                         Text(text = stringResource(R.string.action_report_include_debug))
                     }
 
                     OutlinedButton(
                         onClick = onExcludeDebug,
-                        modifier = Modifier.testTag("tv_report_confirm_exclude_debug_button")
+                        modifier = Modifier.testTag("tv_report_confirm_exclude_debug_button"),
                     ) {
                         Text(text = stringResource(R.string.action_report_exclude_debug))
                     }
 
                     OutlinedButton(
                         onClick = onDismiss,
-                        modifier = Modifier.testTag("tv_report_confirm_cancel_button")
+                        modifier = Modifier.testTag("tv_report_confirm_cancel_button"),
                     ) {
                         Text(text = stringResource(R.string.action_report_cancel))
                     }
@@ -634,7 +638,7 @@ fun TvReportIssueConfirmationOverlay(
 fun TvKillSessionConfirmationOverlay(
     pid: Int,
     onConfirm: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
 ) {
     val cancelFocusRequester = remember { FocusRequester() }
 
@@ -656,52 +660,54 @@ fun TvKillSessionConfirmationOverlay(
                 val isBackKey = event.key == Key.Back || event.key == Key.Escape
                 when {
                     isBackKey && event.type == KeyEventType.KeyDown -> true
+
                     isBackKey && event.type == KeyEventType.KeyUp -> {
                         onDismiss()
                         true
                     }
+
                     else -> false
                 }
             },
-        contentAlignment = Alignment.Center
+        contentAlignment = Alignment.Center,
     ) {
         Surface(
             shape = RoundedCornerShape(20.dp),
             colors = SurfaceDefaults.colors(
                 containerColor = MaterialTheme.colorScheme.surface,
-                contentColor = MaterialTheme.colorScheme.onSurface
+                contentColor = MaterialTheme.colorScheme.onSurface,
             ),
             border = Border(BorderStroke(1.dp, MaterialTheme.colorScheme.border)),
             tonalElevation = 8.dp,
             modifier = Modifier
                 .widthIn(max = 600.dp)
-                .testTag("tv_kill_session_dialog_overlay")
+                .testTag("tv_kill_session_dialog_overlay"),
         ) {
             Column(
                 modifier = Modifier.padding(32.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                     Surface(
                         shape = RoundedCornerShape(14.dp),
                         colors = SurfaceDefaults.colors(
                             containerColor = MaterialTheme.colorScheme.error.copy(alpha = 0.16f),
-                            contentColor = MaterialTheme.colorScheme.error
+                            contentColor = MaterialTheme.colorScheme.error,
                         ),
-                        modifier = Modifier.size(48.dp)
+                        modifier = Modifier.size(48.dp),
                     ) {
                         Box(
                             modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
+                            contentAlignment = Alignment.Center,
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.PowerSettingsNew,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.size(24.dp)
+                                modifier = Modifier.size(24.dp),
                             )
                         }
                     }
@@ -709,7 +715,7 @@ fun TvKillSessionConfirmationOverlay(
                     Text(
                         text = stringResource(R.string.title_kill_process_dialog),
                         style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
 
@@ -717,28 +723,28 @@ fun TvKillSessionConfirmationOverlay(
                     text = stringResource(R.string.title_confirm_kill_process),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.widthIn(max = 560.dp)
+                    modifier = Modifier.widthIn(max = 560.dp),
                 )
 
                 Surface(
                     shape = RoundedCornerShape(12.dp),
                     colors = SurfaceDefaults.colors(
                         containerColor = MaterialTheme.colorScheme.background,
-                        contentColor = MaterialTheme.colorScheme.onSurface
+                        contentColor = MaterialTheme.colorScheme.onSurface,
                     ),
                     border = Border(BorderStroke(1.dp, MaterialTheme.colorScheme.border)),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Terminal,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(18.dp),
                         )
                         Text(
                             text = stringResource(R.string.msg_kill_process_pid_badge, pid),
@@ -746,7 +752,7 @@ fun TvKillSessionConfirmationOverlay(
                             fontSize = 13.sp,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
@@ -755,13 +761,13 @@ fun TvKillSessionConfirmationOverlay(
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     Button(
                         onClick = onDismiss,
                         modifier = Modifier
                             .focusRequester(cancelFocusRequester)
-                            .testTag("tv_kill_session_cancel_button")
+                            .testTag("tv_kill_session_cancel_button"),
                     ) {
                         Text(text = stringResource(android.R.string.cancel))
                     }
@@ -773,9 +779,9 @@ fun TvKillSessionConfirmationOverlay(
                             focusedContainerColor = MaterialTheme.colorScheme.error,
                             focusedContentColor = MaterialTheme.colorScheme.onError,
                             pressedContainerColor = MaterialTheme.colorScheme.error,
-                            pressedContentColor = MaterialTheme.colorScheme.onError
+                            pressedContentColor = MaterialTheme.colorScheme.onError,
                         ),
-                        modifier = Modifier.testTag("tv_kill_session_confirm_button")
+                        modifier = Modifier.testTag("tv_kill_session_confirm_button"),
                     ) {
                         Text(text = stringResource(R.string.action_confirm_kill_process))
                     }
@@ -796,7 +802,7 @@ enum class TvTerminalMenuAction {
     STYLING,
     HELP,
     SETTINGS,
-    REPORT_ISSUE
+    REPORT_ISSUE,
 }
 
 data class TvTerminalMenuConfig(
@@ -804,7 +810,7 @@ data class TvTerminalMenuConfig(
     val isSessionRunning: Boolean,
     val hasSelectedText: Boolean,
     val autoFillEnabled: Boolean,
-    val keepScreenOn: Boolean
+    val keepScreenOn: Boolean,
 )
 
 private data class TvTerminalMenuRow(
@@ -814,7 +820,7 @@ private data class TvTerminalMenuRow(
     val action: TvTerminalMenuAction? = null,
     val enabled: Boolean = true,
     val isDestructive: Boolean = false,
-    val isKeepScreenOnToggle: Boolean = false
+    val isKeepScreenOnToggle: Boolean = false,
 )
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -823,7 +829,7 @@ fun TvTerminalMenuOverlay(
     config: TvTerminalMenuConfig,
     onAction: (TvTerminalMenuAction) -> Unit,
     onToggleKeepScreenOn: () -> Boolean,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
 ) {
     val firstItemFocusRequester = remember { FocusRequester() }
     var keepScreenOn by remember(config.keepScreenOn) { mutableStateOf(config.keepScreenOn) }
@@ -851,8 +857,8 @@ fun TvTerminalMenuOverlay(
                 icon = Icons.Rounded.PowerSettingsNew,
                 action = TvTerminalMenuAction.KILL_PROCESS,
                 enabled = config.isSessionRunning,
-                isDestructive = true
-            )
+                isDestructive = true,
+            ),
         )
         add(TvTerminalMenuRow("tv_more_menu_item_style", stringResource(R.string.action_style_terminal), Icons.Rounded.Palette, TvTerminalMenuAction.STYLING))
         add(
@@ -860,8 +866,8 @@ fun TvTerminalMenuOverlay(
                 tag = "tv_more_menu_item_keep_screen_on",
                 label = stringResource(R.string.action_toggle_keep_screen_on),
                 icon = Icons.Rounded.BrightnessHigh,
-                isKeepScreenOnToggle = true
-            )
+                isKeepScreenOnToggle = true,
+            ),
         )
         add(TvTerminalMenuRow("tv_more_menu_item_help", stringResource(R.string.action_open_help), Icons.AutoMirrored.Rounded.HelpOutline, TvTerminalMenuAction.HELP))
         add(TvTerminalMenuRow("tv_more_menu_item_settings", stringResource(R.string.action_open_settings), Icons.Rounded.Settings, TvTerminalMenuAction.SETTINGS))
@@ -872,8 +878,8 @@ fun TvTerminalMenuOverlay(
         onDismissRequest = onDismiss,
         properties = DialogProperties(
             usePlatformDefaultWidth = false,
-            decorFitsSystemWindows = false
-        )
+            decorFitsSystemWindows = false,
+        ),
     ) {
         BackHandler(enabled = true) {
             onDismiss()
@@ -888,20 +894,22 @@ fun TvTerminalMenuOverlay(
                     val isBackKey = event.key == Key.Back || event.key == Key.Escape
                     when {
                         isBackKey && event.type == KeyEventType.KeyDown -> true
+
                         isBackKey && event.type == KeyEventType.KeyUp -> {
                             onDismiss()
                             true
                         }
+
                         else -> false
                     }
                 },
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.Center,
         ) {
             Surface(
                 shape = RoundedCornerShape(20.dp),
                 colors = SurfaceDefaults.colors(
                     containerColor = MaterialTheme.colorScheme.surface,
-                    contentColor = MaterialTheme.colorScheme.onSurface
+                    contentColor = MaterialTheme.colorScheme.onSurface,
                 ),
                 border = Border(BorderStroke(1.dp, MaterialTheme.colorScheme.border)),
                 tonalElevation = 8.dp,
@@ -911,197 +919,199 @@ fun TvTerminalMenuOverlay(
                         onExit = { cancelFocusChange() }
                     }
                     .focusGroup()
-                    .testTag("tv_more_menu_overlay")
+                    .testTag("tv_more_menu_overlay"),
             ) {
-            Column(
-                modifier = Modifier.padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                Column(
+                    modifier = Modifier.padding(24.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        colors = SurfaceDefaults.colors(
-                            containerColor = MaterialTheme.colorScheme.primaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                        ),
-                        modifier = Modifier.size(48.dp)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            colors = SurfaceDefaults.colors(
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            ),
+                            modifier = Modifier.size(48.dp),
                         ) {
-                            Icon(
-                                imageVector = Icons.Rounded.MoreHoriz,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.size(24.dp)
-                            )
+                            Box(
+                                modifier = Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.MoreHoriz,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.size(24.dp),
+                                )
+                            }
                         }
+
+                        Text(
+                            text = stringResource(R.string.title_more_menu_dialog),
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
                     }
 
-                    Text(
-                        text = stringResource(R.string.title_more_menu_dialog),
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    colors = SurfaceDefaults.colors(
-                        containerColor = MaterialTheme.colorScheme.background,
-                        contentColor = MaterialTheme.colorScheme.onSurface
-                    ),
-                    border = Border(BorderStroke(1.dp, MaterialTheme.colorScheme.border)),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f, fill = false)
-                ) {
-                    Column(
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        colors = SurfaceDefaults.colors(
+                            containerColor = MaterialTheme.colorScheme.background,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                        ),
+                        border = Border(BorderStroke(1.dp, MaterialTheme.colorScheme.border)),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .verticalScroll(rememberScrollState())
-                            .padding(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                            .weight(1f, fill = false),
                     ) {
-                        val noScale = ListItemDefaults.scale(
-                            focusedScale = 1.0f,
-                            pressedScale = 1.0f,
-                            focusedSelectedScale = 1.0f,
-                            pressedSelectedScale = 1.0f
-                        )
-                        rows.forEachIndexed { idx, row ->
-                            val itemModifier = Modifier
+                        Column(
+                            modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .let { base ->
-                                    if (idx == 0) base.focusRequester(firstItemFocusRequester) else base
-                                }
-                                .testTag(row.tag)
+                                .verticalScroll(rememberScrollState())
+                                .padding(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            val noScale = ListItemDefaults.scale(
+                                focusedScale = 1.0f,
+                                pressedScale = 1.0f,
+                                focusedSelectedScale = 1.0f,
+                                pressedSelectedScale = 1.0f,
+                            )
+                            rows.forEachIndexed { idx, row ->
+                                val itemModifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .let { base ->
+                                        if (idx == 0) base.focusRequester(firstItemFocusRequester) else base
+                                    }
+                                    .testTag(row.tag)
 
-                            when {
-                                row.isDestructive -> {
-                                    ListItem(
-                                        selected = false,
-                                        enabled = row.enabled,
-                                        onClick = { row.action?.let(onAction) },
-                                        modifier = itemModifier,
-                                        scale = noScale,
-                                        colors = ListItemDefaults.colors(
-                                            containerColor = MaterialTheme.colorScheme.error,
-                                            contentColor = MaterialTheme.colorScheme.onError,
-                                            focusedContainerColor = MaterialTheme.colorScheme.error,
-                                            focusedContentColor = MaterialTheme.colorScheme.onError,
-                                            pressedContainerColor = MaterialTheme.colorScheme.error,
-                                            pressedContentColor = MaterialTheme.colorScheme.onError,
-                                            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                                        ),
-                                        border = ListItemDefaults.border(
-                                            focusedBorder = Border(BorderStroke(2.dp, MaterialTheme.colorScheme.onSurface)),
-                                            pressedBorder = Border(BorderStroke(2.dp, MaterialTheme.colorScheme.onSurface))
-                                        ),
-                                        leadingContent = {
-                                            Icon(
-                                                imageVector = row.icon,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(18.dp)
-                                            )
-                                        },
-                                        headlineContent = {
-                                            Text(
-                                                text = row.label,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                        }
-                                    )
-                                }
-                                row.isKeepScreenOnToggle -> {
-                                    ListItem(
-                                        selected = keepScreenOn,
-                                        onClick = { keepScreenOn = onToggleKeepScreenOn() },
-                                        modifier = itemModifier,
-                                        scale = noScale,
-                                        colors = ListItemDefaults.colors(
-                                            containerColor = MaterialTheme.colorScheme.surface,
-                                            contentColor = MaterialTheme.colorScheme.onSurface,
-                                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                            selectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                                        ),
-                                        leadingContent = {
-                                            Icon(
-                                                imageVector = row.icon,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(18.dp)
-                                            )
-                                        },
-                                        headlineContent = {
-                                            Text(
-                                                text = row.label,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                        },
-                                        trailingContent = {
-                                            Switch(
-                                                checked = keepScreenOn,
-                                                onCheckedChange = null,
-                                                modifier = Modifier.testTag("tv_more_menu_keep_screen_on_switch")
-                                            )
-                                        }
-                                    )
-                                }
-                                else -> {
-                                    ListItem(
-                                        selected = false,
-                                        enabled = row.enabled,
-                                        onClick = { row.action?.let(onAction) },
-                                        modifier = itemModifier,
-                                        scale = noScale,
-                                        colors = ListItemDefaults.colors(
-                                            containerColor = MaterialTheme.colorScheme.surface,
-                                            contentColor = MaterialTheme.colorScheme.onSurface
-                                        ),
-                                        leadingContent = {
-                                            Icon(
-                                                imageVector = row.icon,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(18.dp)
-                                            )
-                                        },
-                                        headlineContent = {
-                                            Text(
-                                                text = row.label,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                        }
-                                    )
+                                when {
+                                    row.isDestructive -> {
+                                        ListItem(
+                                            selected = false,
+                                            enabled = row.enabled,
+                                            onClick = { row.action?.let(onAction) },
+                                            modifier = itemModifier,
+                                            scale = noScale,
+                                            colors = ListItemDefaults.colors(
+                                                containerColor = MaterialTheme.colorScheme.error,
+                                                contentColor = MaterialTheme.colorScheme.onError,
+                                                focusedContainerColor = MaterialTheme.colorScheme.error,
+                                                focusedContentColor = MaterialTheme.colorScheme.onError,
+                                                pressedContainerColor = MaterialTheme.colorScheme.error,
+                                                pressedContentColor = MaterialTheme.colorScheme.onError,
+                                                disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                                disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            ),
+                                            border = ListItemDefaults.border(
+                                                focusedBorder = Border(BorderStroke(2.dp, MaterialTheme.colorScheme.onSurface)),
+                                                pressedBorder = Border(BorderStroke(2.dp, MaterialTheme.colorScheme.onSurface)),
+                                            ),
+                                            leadingContent = {
+                                                Icon(
+                                                    imageVector = row.icon,
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(18.dp),
+                                                )
+                                            },
+                                            headlineContent = {
+                                                Text(
+                                                    text = row.label,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                )
+                                            },
+                                        )
+                                    }
+
+                                    row.isKeepScreenOnToggle -> {
+                                        ListItem(
+                                            selected = keepScreenOn,
+                                            onClick = { keepScreenOn = onToggleKeepScreenOn() },
+                                            modifier = itemModifier,
+                                            scale = noScale,
+                                            colors = ListItemDefaults.colors(
+                                                containerColor = MaterialTheme.colorScheme.surface,
+                                                contentColor = MaterialTheme.colorScheme.onSurface,
+                                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                                selectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            ),
+                                            leadingContent = {
+                                                Icon(
+                                                    imageVector = row.icon,
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(18.dp),
+                                                )
+                                            },
+                                            headlineContent = {
+                                                Text(
+                                                    text = row.label,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                )
+                                            },
+                                            trailingContent = {
+                                                Switch(
+                                                    checked = keepScreenOn,
+                                                    onCheckedChange = null,
+                                                    modifier = Modifier.testTag("tv_more_menu_keep_screen_on_switch"),
+                                                )
+                                            },
+                                        )
+                                    }
+
+                                    else -> {
+                                        ListItem(
+                                            selected = false,
+                                            enabled = row.enabled,
+                                            onClick = { row.action?.let(onAction) },
+                                            modifier = itemModifier,
+                                            scale = noScale,
+                                            colors = ListItemDefaults.colors(
+                                                containerColor = MaterialTheme.colorScheme.surface,
+                                                contentColor = MaterialTheme.colorScheme.onSurface,
+                                            ),
+                                            leadingContent = {
+                                                Icon(
+                                                    imageVector = row.icon,
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(18.dp),
+                                                )
+                                            },
+                                            headlineContent = {
+                                                Text(
+                                                    text = row.label,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                )
+                                            },
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
-                }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    OutlinedButton(
-                        onClick = onDismiss,
-                        modifier = Modifier.testTag("tv_more_menu_close_button")
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
                     ) {
-                        Text(text = stringResource(R.string.action_more_menu_close))
+                        OutlinedButton(
+                            onClick = onDismiss,
+                            modifier = Modifier.testTag("tv_more_menu_close_button"),
+                        ) {
+                            Text(text = stringResource(R.string.action_more_menu_close))
+                        }
                     }
                 }
             }
         }
     }
-}
 }
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -1109,14 +1119,14 @@ fun TvTerminalMenuOverlay(
 fun TvUrlSelectionOverlay(
     urls: List<String>,
     onOpenUrl: (String) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
 ) {
     val firstOpenFocusRequester = remember { FocusRequester() }
     val closeFocusRequester = remember { FocusRequester() }
     val listState = rememberLazyListState()
     val noScale = OutlinedButtonDefaults.scale(
         focusedScale = 1.0f,
-        pressedScale = 1.0f
+        pressedScale = 1.0f,
     )
 
     LaunchedEffect(urls) {
@@ -1129,8 +1139,8 @@ fun TvUrlSelectionOverlay(
         onDismissRequest = onDismiss,
         properties = DialogProperties(
             usePlatformDefaultWidth = false,
-            decorFitsSystemWindows = false
-        )
+            decorFitsSystemWindows = false,
+        ),
     ) {
         BackHandler(enabled = true) {
             onDismiss()
@@ -1145,7 +1155,7 @@ fun TvUrlSelectionOverlay(
                 }
                 .focusGroup()
                 .padding(horizontal = 40.dp, vertical = 24.dp),
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.Center,
         ) {
             Surface(
                 modifier = Modifier
@@ -1155,56 +1165,56 @@ fun TvUrlSelectionOverlay(
                 shape = RoundedCornerShape(20.dp),
                 colors = SurfaceDefaults.colors(
                     containerColor = MaterialTheme.colorScheme.surface,
-                    contentColor = MaterialTheme.colorScheme.onSurface
+                    contentColor = MaterialTheme.colorScheme.onSurface,
                 ),
                 border = Border(
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.border)
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.border),
                 ),
-                tonalElevation = 8.dp
+                tonalElevation = 8.dp,
             ) {
                 Column(
                     modifier = Modifier.padding(24.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(14.dp)
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
                         Surface(
                             modifier = Modifier.size(48.dp),
                             shape = RoundedCornerShape(14.dp),
                             colors = SurfaceDefaults.colors(
                                 containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            ),
                         ) {
                             Box(
                                 modifier = Modifier.fillMaxSize(),
-                                contentAlignment = Alignment.Center
+                                contentAlignment = Alignment.Center,
                             ) {
                                 Icon(
                                     imageVector = if (urls.isEmpty()) Icons.Rounded.LinkOff else Icons.Rounded.Link,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.size(24.dp)
+                                    modifier = Modifier.size(24.dp),
                                 )
                             }
                         }
 
                         Column(
                             modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
                             Text(
                                 text = stringResource(R.string.action_select_url),
                                 style = MaterialTheme.typography.headlineMedium,
-                                color = MaterialTheme.colorScheme.onSurface
+                                color = MaterialTheme.colorScheme.onSurface,
                             )
                             if (urls.isNotEmpty()) {
                                 Text(
                                     text = stringResource(R.string.title_select_url_dialog),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                         }
@@ -1218,29 +1228,29 @@ fun TvUrlSelectionOverlay(
                             shape = RoundedCornerShape(14.dp),
                             colors = SurfaceDefaults.colors(
                                 containerColor = MaterialTheme.colorScheme.background,
-                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                             ),
                             border = Border(
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.border.copy(alpha = 0.7f))
-                            )
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.border.copy(alpha = 0.7f)),
+                            ),
                         ) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(horizontal = 16.dp, vertical = 14.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.LinkOff,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(20.dp)
+                                    modifier = Modifier.size(20.dp),
                                 )
                                 Text(
                                     text = stringResource(R.string.title_select_url_none_found),
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                         }
@@ -1252,18 +1262,18 @@ fun TvUrlSelectionOverlay(
                             shape = RoundedCornerShape(14.dp),
                             colors = SurfaceDefaults.colors(
                                 containerColor = MaterialTheme.colorScheme.background,
-                                contentColor = MaterialTheme.colorScheme.onSurface
+                                contentColor = MaterialTheme.colorScheme.onSurface,
                             ),
                             border = Border(
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.border.copy(alpha = 0.7f))
-                            )
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.border.copy(alpha = 0.7f)),
+                            ),
                         ) {
                             LazyColumn(
                                 state = listState,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(10.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 itemsIndexed(urls, key = { idx, url -> "$idx:$url" }) { idx, url ->
                                     Surface(
@@ -1271,18 +1281,18 @@ fun TvUrlSelectionOverlay(
                                         shape = RoundedCornerShape(12.dp),
                                         colors = SurfaceDefaults.colors(
                                             containerColor = MaterialTheme.colorScheme.surface,
-                                            contentColor = MaterialTheme.colorScheme.onSurface
+                                            contentColor = MaterialTheme.colorScheme.onSurface,
                                         ),
                                         border = Border(
-                                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.border.copy(alpha = 0.5f))
-                                        )
+                                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.border.copy(alpha = 0.5f)),
+                                        ),
                                     ) {
                                         Row(
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .padding(horizontal = 14.dp, vertical = 10.dp),
                                             verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                            horizontalArrangement = Arrangement.spacedBy(12.dp),
                                         ) {
                                             Text(
                                                 text = url,
@@ -1293,7 +1303,7 @@ fun TvUrlSelectionOverlay(
                                                 overflow = TextOverflow.Ellipsis,
                                                 modifier = Modifier
                                                     .weight(1f)
-                                                    .testTag("tv_url_selection_text_$idx")
+                                                    .testTag("tv_url_selection_text_$idx"),
                                             )
 
                                             OutlinedButton(
@@ -1306,7 +1316,7 @@ fun TvUrlSelectionOverlay(
                                                     focusedContainerColor = MaterialTheme.colorScheme.primary,
                                                     focusedContentColor = MaterialTheme.colorScheme.onPrimary,
                                                     pressedContainerColor = MaterialTheme.colorScheme.primary,
-                                                    pressedContentColor = MaterialTheme.colorScheme.onPrimary
+                                                    pressedContentColor = MaterialTheme.colorScheme.onPrimary,
                                                 ),
                                                 modifier = Modifier
                                                     .then(
@@ -1314,19 +1324,19 @@ fun TvUrlSelectionOverlay(
                                                             Modifier.focusRequester(firstOpenFocusRequester)
                                                         } else {
                                                             Modifier
-                                                        }
+                                                        },
                                                     )
-                                                    .testTag("tv_url_selection_open_$idx")
+                                                    .testTag("tv_url_selection_open_$idx"),
                                             ) {
                                                 Icon(
                                                     imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
                                                     contentDescription = null,
-                                                    modifier = Modifier.size(16.dp)
+                                                    modifier = Modifier.size(16.dp),
                                                 )
                                                 Spacer(modifier = Modifier.width(6.dp))
                                                 Text(
                                                     text = stringResource(R.string.action_open_url),
-                                                    maxLines = 1
+                                                    maxLines = 1,
                                                 )
                                             }
                                         }
@@ -1338,7 +1348,7 @@ fun TvUrlSelectionOverlay(
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End
+                        horizontalArrangement = Arrangement.End,
                     ) {
                         OutlinedButton(
                             onClick = onDismiss,
@@ -1349,9 +1359,9 @@ fun TvUrlSelectionOverlay(
                                         Modifier.focusRequester(closeFocusRequester)
                                     } else {
                                         Modifier
-                                    }
+                                    },
                                 )
-                                .testTag("tv_url_selection_close_button")
+                                .testTag("tv_url_selection_close_button"),
                         ) {
                             Text(text = stringResource(R.string.action_more_menu_close))
                         }

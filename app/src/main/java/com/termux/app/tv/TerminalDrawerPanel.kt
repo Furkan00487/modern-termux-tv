@@ -72,7 +72,7 @@ fun TerminalDrawerPanel(
     onToggleKeyboard: () -> Unit,
     onToggleToolbar: () -> Unit,
     onOpenSettings: () -> Unit,
-    onCloseDrawer: () -> Unit
+    onCloseDrawer: () -> Unit,
 ) {
     val listState = rememberLazyListState()
     val primaryFocusRequester = remember { FocusRequester() }
@@ -95,7 +95,7 @@ fun TerminalDrawerPanel(
     Surface(
         colors = SurfaceDefaults.colors(
             containerColor = MaterialTheme.colorScheme.background,
-            contentColor = MaterialTheme.colorScheme.onBackground
+            contentColor = MaterialTheme.colorScheme.onBackground,
         ),
         modifier = Modifier
             .fillMaxHeight()
@@ -113,7 +113,7 @@ fun TerminalDrawerPanel(
                 } else {
                     false
                 }
-            }
+            },
     ) {
         Box(
             modifier = Modifier
@@ -122,26 +122,26 @@ fun TerminalDrawerPanel(
                 .focusProperties {
                     onExit = { cancelFocusChange() }
                 }
-                .focusGroup()
+                .focusGroup(),
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxHeight()
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp, vertical = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
                         text = stringResource(R.string.tv_drawer_sessions_header),
                         style = MaterialTheme.typography.titleLarge,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f),
                     )
                     IconButton(
                         onClick = onOpenSettings,
@@ -149,11 +149,11 @@ fun TerminalDrawerPanel(
                             Modifier.focusRequester(primaryFocusRequester)
                         } else {
                             Modifier
-                        }
+                        },
                     ) {
                         Icon(
                             imageVector = Icons.Default.Settings,
-                            contentDescription = stringResource(R.string.action_open_settings)
+                            contentDescription = stringResource(R.string.action_open_settings),
                         )
                     }
                 }
@@ -164,7 +164,7 @@ fun TerminalDrawerPanel(
                         .weight(1f)
                         .fillMaxWidth()
                         .focusRestorer(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     items(sessions, key = { it.handle }) { item ->
                         val isInitialTarget = item.isCurrent || (sessions.none { it.isCurrent } && item.index == 0)
@@ -177,7 +177,7 @@ fun TerminalDrawerPanel(
                             item = item,
                             listItemModifier = rowModifier,
                             onSelect = { onSelectSession(item.index) },
-                            onManage = { actionTarget = item }
+                            onManage = { actionTarget = item },
                         )
                     }
                 }
@@ -185,69 +185,69 @@ fun TerminalDrawerPanel(
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Button(
                             onClick = onNewSession,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f),
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Add,
-                                contentDescription = null
+                                contentDescription = null,
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = stringResource(R.string.action_new_session),
                                 maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         OutlinedButton(
                             onClick = onToggleKeyboard,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f),
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Keyboard,
-                                contentDescription = null
+                                contentDescription = null,
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = stringResource(R.string.action_toggle_soft_keyboard),
                                 maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                         OutlinedButton(
                             onClick = onToggleToolbar,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f),
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.KeyboardReturn,
-                                contentDescription = null
+                                contentDescription = null,
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = stringResource(R.string.tv_drawer_toolbar_action),
                                 maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }
 
                     OutlinedButton(
                         onClick = onNewNamedSession,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(
                             text = stringResource(R.string.tv_drawer_named_session_action),
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
@@ -269,7 +269,7 @@ fun TerminalDrawerPanel(
                         actionTarget = null
                         onCloseSession(selectedTarget.index)
                     },
-                    onDismiss = { actionTarget = null }
+                    onDismiss = { actionTarget = null },
                 )
             }
         }
@@ -281,7 +281,7 @@ private fun SessionDrawerRow(
     item: TvSessionItem,
     listItemModifier: Modifier,
     onSelect: () -> Unit,
-    onManage: () -> Unit
+    onManage: () -> Unit,
 ) {
     val failedExit = !item.isRunning && item.exitStatus != 0
     val statusText = if (item.isRunning) {
@@ -297,7 +297,7 @@ private fun SessionDrawerRow(
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         ListItem(
             selected = item.isCurrent,
@@ -308,12 +308,12 @@ private fun SessionDrawerRow(
                 containerColor = MaterialTheme.colorScheme.surface,
                 contentColor = textColor,
                 selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                selectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                selectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             ),
             leadingContent = {
                 Icon(
                     imageVector = Icons.Default.Terminal,
-                    contentDescription = null
+                    contentDescription = null,
                 )
             },
             headlineContent = {
@@ -322,7 +322,7 @@ private fun SessionDrawerRow(
                     fontWeight = if (item.isCurrent) FontWeight.Bold else FontWeight.Medium,
                     textDecoration = if (item.isRunning) TextDecoration.None else TextDecoration.LineThrough,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
                 )
             },
             supportingContent = {
@@ -330,15 +330,15 @@ private fun SessionDrawerRow(
                     text = statusText,
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
                 )
-            }
+            },
         )
 
         IconButton(onClick = onManage) {
             Icon(
                 imageVector = Icons.Default.MoreVert,
-                contentDescription = stringResource(R.string.tv_drawer_rename_action)
+                contentDescription = stringResource(R.string.tv_drawer_rename_action),
             )
         }
     }
@@ -350,7 +350,7 @@ private fun SessionActionOverlay(
     onSelect: () -> Unit,
     onRename: () -> Unit,
     onCloseSession: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
 ) {
     val firstFocus = remember { FocusRequester() }
     LaunchedEffect(item.handle) {
@@ -361,7 +361,7 @@ private fun SessionActionOverlay(
         shape = RoundedCornerShape(16.dp),
         colors = SurfaceDefaults.colors(
             containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.onSurface
+            contentColor = MaterialTheme.colorScheme.onSurface,
         ),
         tonalElevation = 8.dp,
         modifier = Modifier
@@ -370,17 +370,17 @@ private fun SessionActionOverlay(
             .focusProperties {
                 onExit = { cancelFocusChange() }
             }
-            .focusGroup()
+            .focusGroup(),
     ) {
         Column(
             modifier = Modifier.padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
                 text = item.displayTitle,
                 style = MaterialTheme.typography.titleMedium,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
             )
             Spacer(modifier = Modifier.height(4.dp))
 
@@ -388,28 +388,28 @@ private fun SessionActionOverlay(
                 onClick = onRename,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .focusRequester(firstFocus)
+                    .focusRequester(firstFocus),
             ) {
                 Text(text = stringResource(R.string.tv_drawer_rename_action))
             }
 
             OutlinedButton(
                 onClick = onCloseSession,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(text = stringResource(R.string.tv_drawer_kill_action))
             }
 
             OutlinedButton(
                 onClick = onSelect,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(text = stringResource(R.string.action_ok))
             }
 
             OutlinedButton(
                 onClick = onDismiss,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(text = stringResource(R.string.action_cancel))
             }

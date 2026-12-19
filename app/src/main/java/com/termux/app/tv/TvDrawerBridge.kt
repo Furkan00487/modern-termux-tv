@@ -22,7 +22,7 @@ class TvDrawerBridge(
     private val onToggleKeyboard: () -> Unit,
     private val onToggleToolbar: () -> Unit,
     private val onOpenSettings: () -> Unit,
-    private val onCloseDrawer: () -> Unit
+    private val onCloseDrawer: () -> Unit,
 ) {
     var sessions by mutableStateOf<List<TvSessionItem>>(emptyList())
         private set
@@ -35,7 +35,7 @@ class TvDrawerBridge(
 
     fun bind(composeView: ComposeView) {
         composeView.setViewCompositionStrategy(
-            ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
+            ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed,
         )
         composeView.setContent {
             TermuxTvTheme {
@@ -52,7 +52,7 @@ class TvDrawerBridge(
                     onToggleKeyboard = onToggleKeyboard,
                     onToggleToolbar = onToggleToolbar,
                     onOpenSettings = onOpenSettings,
-                    onCloseDrawer = onCloseDrawer
+                    onCloseDrawer = onCloseDrawer,
                 )
             }
         }
@@ -62,7 +62,7 @@ class TvDrawerBridge(
         val rawSessions = service?.termuxSessions ?: emptyList()
         sessions = TvPreferencesStore.mapSessionItems(
             sessions = rawSessions,
-            currentHandle = currentSession?.mHandle
+            currentHandle = currentSession?.mHandle,
         )
     }
 

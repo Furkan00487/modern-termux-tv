@@ -90,7 +90,7 @@ private data class TvAboutLinkItem(
     val title: String,
     val summary: String,
     val url: String,
-    val testTag: String? = null
+    val testTag: String? = null,
 )
 
 @Composable
@@ -100,7 +100,7 @@ fun TvAboutPane(
     onOpenReportOverlay: () -> Unit,
     onOpenUrl: (title: String, url: String) -> Unit,
     modifier: Modifier = Modifier,
-    reportButtonFocus: FocusRequester? = null
+    reportButtonFocus: FocusRequester? = null,
 ) {
     val versionName = aboutInfo?.versionName ?: BuildConfig.VERSION_NAME
     val versionCode = aboutInfo?.versionCode ?: BuildConfig.VERSION_CODE.toString()
@@ -108,11 +108,11 @@ fun TvAboutPane(
 
     val releaseTitle = stringResource(
         R.string.tv_settings_about_release_notes,
-        TermuxConstants.MODERN_TERMUX_VARIANT_NAME
+        TermuxConstants.MODERN_TERMUX_VARIANT_NAME,
     )
     val releaseSummary = stringResource(
         R.string.tv_settings_about_release_notes_summary,
-        TermuxConstants.MODERN_TERMUX_GITHUB_RELEASES_URL.removePrefix("https://")
+        TermuxConstants.MODERN_TERMUX_GITHUB_RELEASES_URL.removePrefix("https://"),
     )
 
     val projectLinks = buildList {
@@ -121,25 +121,25 @@ fun TvAboutPane(
                 title = TermuxConstants.MODERN_TERMUX_VARIANT_NAME,
                 summary = stringResource(
                     R.string.tv_settings_about_active_repo_summary,
-                    TermuxConstants.MODERN_TERMUX_GITHUB_REPO_URL.removePrefix("https://")
+                    TermuxConstants.MODERN_TERMUX_GITHUB_REPO_URL.removePrefix("https://"),
                 ),
                 url = TermuxConstants.MODERN_TERMUX_GITHUB_REPO_URL,
-                testTag = "tv_about_active_repo"
-            )
+                testTag = "tv_about_active_repo",
+            ),
         )
         add(
             TvAboutLinkItem(
                 title = stringResource(
                     R.string.tv_settings_about_report_issue,
-                    TermuxConstants.MODERN_TERMUX_VARIANT_NAME
+                    TermuxConstants.MODERN_TERMUX_VARIANT_NAME,
                 ),
                 summary = stringResource(
                     R.string.tv_settings_about_report_issue_summary,
-                    TermuxConstants.MODERN_TERMUX_GITHUB_ISSUES_REPO_URL.removePrefix("https://")
+                    TermuxConstants.MODERN_TERMUX_GITHUB_ISSUES_REPO_URL.removePrefix("https://"),
                 ),
                 url = TermuxConstants.MODERN_TERMUX_GITHUB_ISSUES_REPO_URL,
-                testTag = "tv_about_report_issue"
-            )
+                testTag = "tv_about_report_issue",
+            ),
         )
         TvPreferencesStore.siblingModernTermuxRepos().forEach { (appName, url) ->
             add(
@@ -147,10 +147,10 @@ fun TvAboutPane(
                     title = appName,
                     summary = stringResource(
                         R.string.tv_settings_about_sibling_repo_summary,
-                        url.removePrefix("https://")
+                        url.removePrefix("https://"),
                     ),
-                    url = url
-                )
+                    url = url,
+                ),
             )
         }
     }
@@ -161,68 +161,68 @@ fun TvAboutPane(
                 title = stringResource(R.string.tv_settings_about_docs_title),
                 summary = stringResource(R.string.tv_settings_about_docs_summary),
                 url = TermuxConstants.TERMUX_DOCS_URL,
-                testTag = "tv_about_docs_link"
-            )
+                testTag = "tv_about_docs_link",
+            ),
         )
         add(
             TvAboutLinkItem(
                 title = stringResource(R.string.tv_settings_about_legacy_wiki_title),
                 summary = stringResource(R.string.tv_settings_about_legacy_wiki_summary),
                 url = TermuxConstants.TERMUX_LEGACY_WIKI_URL,
-                testTag = "tv_about_legacy_wiki_link"
-            )
+                testTag = "tv_about_legacy_wiki_link",
+            ),
         )
         add(
             TvAboutLinkItem(
                 title = stringResource(R.string.tv_settings_about_packages_wiki_title),
                 summary = stringResource(R.string.tv_settings_about_packages_wiki_summary),
                 url = TermuxConstants.TERMUX_PACKAGES_GITHUB_WIKI_REPO_URL,
-                testTag = "tv_about_packages_wiki_link"
-            )
+                testTag = "tv_about_packages_wiki_link",
+            ),
         )
         add(
             TvAboutLinkItem(
                 title = stringResource(R.string.tv_settings_about_upstream_title),
                 summary = TermuxConstants.TERMUX_GITHUB_REPO_URL,
-                url = TermuxConstants.TERMUX_GITHUB_REPO_URL
-            )
+                url = TermuxConstants.TERMUX_GITHUB_REPO_URL,
+            ),
         )
         add(
             TvAboutLinkItem(
                 title = stringResource(R.string.tv_settings_about_upstream_issues_title),
                 summary = TermuxConstants.TERMUX_GITHUB_ISSUES_REPO_URL,
                 url = TermuxConstants.TERMUX_GITHUB_ISSUES_REPO_URL,
-                testTag = "tv_about_upstream_issues_link"
-            )
+                testTag = "tv_about_upstream_issues_link",
+            ),
         )
         add(
             TvAboutLinkItem(
                 title = stringResource(R.string.tv_settings_about_packages_title),
                 summary = TermuxConstants.TERMUX_PACKAGES_GITHUB_REPO_URL,
-                url = TermuxConstants.TERMUX_PACKAGES_GITHUB_REPO_URL
-            )
+                url = TermuxConstants.TERMUX_PACKAGES_GITHUB_REPO_URL,
+            ),
         )
         add(
             TvAboutLinkItem(
                 title = stringResource(R.string.tv_settings_about_reddit_title),
                 summary = stringResource(R.string.tv_settings_about_reddit_summary),
-                url = TermuxConstants.TERMUX_REDDIT_SUBREDDIT_URL
-            )
+                url = TermuxConstants.TERMUX_REDDIT_SUBREDDIT_URL,
+            ),
         )
         add(
             TvAboutLinkItem(
                 title = stringResource(R.string.tv_settings_about_support_email_title),
                 summary = stringResource(R.string.tv_settings_about_support_email_summary),
-                url = TermuxConstants.TERMUX_SUPPORT_EMAIL_MAILTO_URL
-            )
+                url = TermuxConstants.TERMUX_SUPPORT_EMAIL_MAILTO_URL,
+            ),
         )
         if (showDonate) {
             add(
                 TvAboutLinkItem(
                     title = stringResource(R.string.tv_settings_about_donate_upstream_title),
                     summary = stringResource(R.string.tv_settings_about_donate_summary),
-                    url = TermuxConstants.TERMUX_DONATE_URL
-                )
+                    url = TermuxConstants.TERMUX_DONATE_URL,
+                ),
             )
         }
     }
@@ -232,14 +232,14 @@ fun TvAboutPane(
             .fillMaxSize()
             .testTag("tv_about_list"),
         contentPadding = PaddingValues(bottom = 28.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "tv_about_hero") {
             Surface(
                 shape = RoundedCornerShape(16.dp),
                 colors = SurfaceDefaults.colors(
                     containerColor = MaterialTheme.colorScheme.surface,
-                    contentColor = MaterialTheme.colorScheme.onSurface
+                    contentColor = MaterialTheme.colorScheme.onSurface,
                 ),
                 modifier = Modifier
                     .widthIn(max = 680.dp)
@@ -247,17 +247,17 @@ fun TvAboutPane(
                     .border(
                         width = 1.dp,
                         color = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
-                        shape = RoundedCornerShape(16.dp)
+                        shape = RoundedCornerShape(16.dp),
                     )
-                    .testTag("tv_about_hero_card")
+                    .testTag("tv_about_hero_card"),
             ) {
                 Column(
                     modifier = Modifier.padding(22.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(14.dp)
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
                         Image(
                             painter = painterResource(R.drawable.ic_modern_termux_logo),
@@ -265,7 +265,7 @@ fun TvAboutPane(
                             contentScale = ContentScale.Fit,
                             modifier = Modifier
                                 .size(52.dp)
-                                .testTag("tv_about_hero_logo")
+                                .testTag("tv_about_hero_logo"),
                         )
 
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -273,7 +273,7 @@ fun TvAboutPane(
                                 text = aboutInfo?.variantName ?: TermuxConstants.MODERN_TERMUX_VARIANT_NAME,
                                 style = MaterialTheme.typography.titleLarge,
                                 maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                overflow = TextOverflow.Ellipsis,
                             )
                             Text(
                                 text = if (!abiLabel.isNullOrBlank()) {
@@ -283,7 +283,7 @@ fun TvAboutPane(
                                 },
                                 fontFamily = FontFamily.Monospace,
                                 fontSize = 13.sp,
-                                color = MaterialTheme.colorScheme.primary
+                                color = MaterialTheme.colorScheme.primary,
                             )
                         }
                     }
@@ -291,7 +291,7 @@ fun TvAboutPane(
                     Text(
                         text = stringResource(R.string.tv_settings_about_description),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
 
                     Button(
@@ -300,7 +300,7 @@ fun TvAboutPane(
                             .let {
                                 if (reportButtonFocus != null) it.focusRequester(reportButtonFocus) else it
                             }
-                            .testTag("tv_about_view_system_report")
+                            .testTag("tv_about_view_system_report"),
                     ) {
                         Text(text = stringResource(R.string.tv_settings_about_view_system_report))
                     }
@@ -317,7 +317,7 @@ fun TvAboutPane(
                 title = releaseTitle,
                 summary = releaseSummary,
                 onClick = { onOpenUrl(releaseTitle, TermuxConstants.MODERN_TERMUX_GITHUB_RELEASES_URL) },
-                modifier = Modifier.testTag("tv_about_release_notes")
+                modifier = Modifier.testTag("tv_about_release_notes"),
             )
         }
 
@@ -330,7 +330,7 @@ fun TvAboutPane(
                 title = item.title,
                 summary = item.summary,
                 onClick = { onOpenUrl(item.title, item.url) },
-                modifier = item.testTag?.let { Modifier.testTag(it) } ?: Modifier
+                modifier = item.testTag?.let { Modifier.testTag(it) } ?: Modifier,
             )
         }
 
@@ -343,7 +343,7 @@ fun TvAboutPane(
                 title = item.title,
                 summary = item.summary,
                 onClick = { onOpenUrl(item.title, item.url) },
-                modifier = item.testTag?.let { Modifier.testTag(it) } ?: Modifier
+                modifier = item.testTag?.let { Modifier.testTag(it) } ?: Modifier,
             )
         }
     }
@@ -355,7 +355,7 @@ private fun TvGroupHeader(text: String) {
         text = text,
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(top = 6.dp, bottom = 2.dp)
+        modifier = Modifier.padding(top = 6.dp, bottom = 2.dp),
     )
 }
 
@@ -364,7 +364,7 @@ private fun TvAboutLinkRow(
     title: String,
     summary: String,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     ListItem(
         selected = false,
@@ -372,13 +372,13 @@ private fun TvAboutLinkRow(
         modifier = modifier.widthIn(max = 680.dp),
         colors = ListItemDefaults.colors(
             containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.onSurface
+            contentColor = MaterialTheme.colorScheme.onSurface,
         ),
         headlineContent = {
             Text(
                 text = title,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
             )
         },
         supportingContent = {
@@ -386,15 +386,15 @@ private fun TvAboutLinkRow(
                 text = summary,
                 style = MaterialTheme.typography.bodyMedium,
                 maxLines = 2,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
             )
         },
         trailingContent = {
             Icon(
                 imageVector = Icons.Default.ChevronRight,
-                contentDescription = null
+                contentDescription = null,
             )
-        }
+        },
     )
 }
 
@@ -402,7 +402,7 @@ private fun TvAboutLinkRow(
 @Composable
 fun TvSystemReportOverlay(
     aboutInfo: TvAboutInfo?,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
 ) {
     val reportStartFocus = remember { FocusRequester() }
     val markdownFocus = remember { FocusRequester() }
@@ -416,7 +416,7 @@ fun TvSystemReportOverlay(
 
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
         BackHandler(enabled = true) {
             onDismiss()
@@ -431,21 +431,23 @@ fun TvSystemReportOverlay(
                     val isBackKey = event.key == Key.Back || event.key == Key.Escape
                     when {
                         isBackKey && event.type == KeyEventType.KeyDown -> true
+
                         isBackKey && event.type == KeyEventType.KeyUp -> {
                             onDismiss()
                             true
                         }
+
                         else -> false
                     }
                 }
                 .testTag("tv_system_report_overlay"),
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.Center,
         ) {
             Surface(
                 shape = RoundedCornerShape(20.dp),
                 colors = SurfaceDefaults.colors(
                     containerColor = MaterialTheme.colorScheme.surface,
-                    contentColor = MaterialTheme.colorScheme.onSurface
+                    contentColor = MaterialTheme.colorScheme.onSurface,
                 ),
                 modifier = Modifier
                     .widthIn(max = 780.dp)
@@ -454,20 +456,20 @@ fun TvSystemReportOverlay(
                     .focusProperties {
                         onExit = { cancelFocusChange() }
                     }
-                    .focusGroup()
+                    .focusGroup(),
             ) {
                 Column(
                     modifier = Modifier.padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
                             text = stringResource(R.string.tv_settings_about_report_dialog_title),
-                            style = MaterialTheme.typography.titleLarge
+                            style = MaterialTheme.typography.titleLarge,
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             OutlinedButton(
@@ -477,7 +479,7 @@ fun TvSystemReportOverlay(
                                     }
                                     showMarkdown = !showMarkdown
                                 },
-                                modifier = Modifier.testTag("tv_system_report_mode_toggle")
+                                modifier = Modifier.testTag("tv_system_report_mode_toggle"),
                             ) {
                                 Text(
                                     text = stringResource(
@@ -485,13 +487,13 @@ fun TvSystemReportOverlay(
                                             R.string.tv_settings_about_report_mode_summary
                                         } else {
                                             R.string.tv_settings_about_report_mode_markdown
-                                        }
-                                    )
+                                        },
+                                    ),
                                 )
                             }
                             Button(
                                 onClick = onDismiss,
-                                modifier = Modifier.testTag("tv_system_report_close")
+                                modifier = Modifier.testTag("tv_system_report_close"),
                             ) {
                                 Text(text = stringResource(R.string.tv_settings_close))
                             }
@@ -518,7 +520,7 @@ fun TvSystemReportOverlay(
                                 .border(
                                     width = if (markdownFocused) 2.dp else 1.dp,
                                     color = if (markdownFocused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.border,
-                                    shape = reportShape
+                                    shape = reportShape,
                                 )
                                 .focusRequester(markdownFocus)
                                 .onFocusChanged { markdownFocused = it.isFocused }
@@ -534,6 +536,7 @@ fun TvSystemReportOverlay(
                                                     false
                                                 }
                                             }
+
                                             Key.DirectionUp -> {
                                                 if (vScroll.value > 0) {
                                                     vScroll.dispatchRawDelta(-140f)
@@ -542,6 +545,7 @@ fun TvSystemReportOverlay(
                                                     false
                                                 }
                                             }
+
                                             Key.DirectionRight -> {
                                                 if (hScroll.value < hScroll.maxValue) {
                                                     hScroll.dispatchRawDelta(140f)
@@ -550,6 +554,7 @@ fun TvSystemReportOverlay(
                                                     false
                                                 }
                                             }
+
                                             Key.DirectionLeft -> {
                                                 if (hScroll.value > 0) {
                                                     hScroll.dispatchRawDelta(-140f)
@@ -558,6 +563,7 @@ fun TvSystemReportOverlay(
                                                     false
                                                 }
                                             }
+
                                             else -> false
                                         }
                                     } else {
@@ -565,7 +571,7 @@ fun TvSystemReportOverlay(
                                     }
                                 }
                                 .padding(14.dp)
-                                .testTag("tv_system_report_markdown_box")
+                                .testTag("tv_system_report_markdown_box"),
                         ) {
                             Text(
                                 text = reportText,
@@ -574,7 +580,7 @@ fun TvSystemReportOverlay(
                                 lineHeight = 18.sp,
                                 modifier = Modifier
                                     .verticalScroll(vScroll)
-                                    .horizontalScroll(hScroll)
+                                    .horizontalScroll(hScroll),
                             )
                         }
                     } else {
@@ -600,7 +606,7 @@ fun TvSystemReportOverlay(
                             stringResource(R.string.tv_settings_about_field_abis) to aboutInfo.abiList,
                             aboutInfo.filesDirWarning?.let {
                                 stringResource(R.string.tv_settings_about_field_files_warning) to it
-                            }
+                            },
                         )
 
                         Box(
@@ -610,14 +616,14 @@ fun TvSystemReportOverlay(
                                 .heightIn(min = 160.dp)
                                 .clip(reportShape)
                                 .background(MaterialTheme.colorScheme.background, reportShape)
-                                .border(1.dp, MaterialTheme.colorScheme.border, reportShape)
+                                .border(1.dp, MaterialTheme.colorScheme.border, reportShape),
                         ) {
                             LazyColumn(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .testTag("tv_system_report_summary_list"),
                                 contentPadding = PaddingValues(12.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 itemsIndexed(rows) { idx, (label, value) ->
                                     if (idx == 0 && !requestedSummaryFocus) {
@@ -638,34 +644,34 @@ fun TvSystemReportOverlay(
                                         modifier = rowModifier,
                                         scale = ListItemDefaults.scale(
                                             focusedScale = 1.0f,
-                                            pressedScale = 1.0f
+                                            pressedScale = 1.0f,
                                         ),
                                         colors = ListItemDefaults.colors(
                                             containerColor = MaterialTheme.colorScheme.surface,
                                             contentColor = MaterialTheme.colorScheme.onSurface,
                                             focusedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                            focusedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                            focusedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                         ),
                                         border = ListItemDefaults.border(
                                             focusedBorder = Border(
                                                 border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
-                                                shape = RoundedCornerShape(10.dp)
-                                            )
+                                                shape = RoundedCornerShape(10.dp),
+                                            ),
                                         ),
                                         headlineContent = {
                                             Text(
                                                 text = label,
                                                 style = MaterialTheme.typography.labelLarge,
-                                                fontWeight = FontWeight.Medium
+                                                fontWeight = FontWeight.Medium,
                                             )
                                         },
                                         supportingContent = {
                                             Text(
                                                 text = value,
                                                 fontFamily = FontFamily.Monospace,
-                                                fontSize = 13.sp
+                                                fontSize = 13.sp,
                                             )
-                                        }
+                                        },
                                     )
                                 }
                             }
@@ -683,17 +689,17 @@ fun TvWebViewerOverlay(
     initialTitle: String,
     initialUrl: String,
     onClose: () -> Unit,
-    onOpenInBrowser: (String) -> Unit
+    onOpenInBrowser: (String) -> Unit,
 ) {
     Dialog(
         onDismissRequest = onClose,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
         TvWebViewerContent(
             initialTitle = initialTitle,
             initialUrl = initialUrl,
             onClose = onClose,
-            onOpenInBrowser = onOpenInBrowser
+            onOpenInBrowser = onOpenInBrowser,
         )
     }
 }
@@ -705,7 +711,7 @@ fun TvWebViewerContent(
     initialUrl: String,
     onClose: () -> Unit,
     onOpenInBrowser: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     val latestOnOpenInBrowser by rememberUpdatedState(onOpenInBrowser)
@@ -742,7 +748,7 @@ fun TvWebViewerContent(
                     override fun onOpenExternalUrl(url: String) {
                         latestOnOpenInBrowser(url)
                     }
-                }
+                },
             )
         }
     }
@@ -790,6 +796,7 @@ fun TvWebViewerContent(
                 val isBackKey = event.key == Key.Back || event.key == Key.Escape
                 when {
                     isBackKey && event.type == KeyEventType.KeyDown -> true
+
                     isBackKey && event.type == KeyEventType.KeyUp -> {
                         if (webView.canGoBack()) {
                             webView.goBack()
@@ -798,17 +805,18 @@ fun TvWebViewerContent(
                         }
                         true
                     }
+
                     else -> false
                 }
             }
-            .testTag("tv_web_viewer_overlay")
+            .testTag("tv_web_viewer_overlay"),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             IconButton(
                 onClick = {
@@ -820,23 +828,23 @@ fun TvWebViewerContent(
                 },
                 modifier = Modifier
                     .focusRequester(closeFocus)
-                    .testTag("tv_web_back_button")
+                    .testTag("tv_web_back_button"),
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.tv_settings_back)
+                    contentDescription = stringResource(R.string.tv_settings_back),
                 )
             }
 
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
                     text = pageTitle.ifBlank { initialTitle },
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
                 )
                 val hostLabel = remember(currentUrl) {
                     TermuxWebViewHelper.extractHostLabel(currentUrl)
@@ -847,23 +855,23 @@ fun TvWebViewerContent(
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
 
             OutlinedButton(
                 onClick = { latestOnOpenInBrowser(currentUrl) },
-                modifier = Modifier.testTag("tv_web_open_in_browser")
+                modifier = Modifier.testTag("tv_web_open_in_browser"),
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
                     contentDescription = null,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(18.dp),
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = stringResource(R.string.tv_settings_web_open_in_browser),
-                    maxLines = 1
+                    maxLines = 1,
                 )
             }
         }
@@ -872,14 +880,14 @@ fun TvWebViewerContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(3.dp)
-                .background(MaterialTheme.colorScheme.border)
+                .background(MaterialTheme.colorScheme.border),
         ) {
             if (loadProgress in 1..99) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(loadProgress / 100f)
                         .fillMaxHeight()
-                        .background(MaterialTheme.colorScheme.primary)
+                        .background(MaterialTheme.colorScheme.primary),
                 )
             }
         }
@@ -888,7 +896,7 @@ fun TvWebViewerContent(
             factory = { webView },
             modifier = Modifier
                 .weight(1f)
-                .fillMaxWidth()
+                .fillMaxWidth(),
         )
     }
 }

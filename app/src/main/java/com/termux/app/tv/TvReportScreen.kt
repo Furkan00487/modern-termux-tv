@@ -67,7 +67,7 @@ import com.termux.R
 internal data class TvReportSection(
     val id: String,
     val title: String,
-    val body: String
+    val body: String,
 )
 
 /** Splits a CommonMark diagnostic report into heading sections while ignoring fenced code blocks. */
@@ -88,8 +88,8 @@ internal fun parseTvReportSections(markdown: String, fallbackTitle: String): Lis
                 TvReportSection(
                     id = "tv_section_${sectionIndex}_${currentTitle.hashCode()}",
                     title = currentTitle,
-                    body = stripTvOuterFence(cleaned)
-                )
+                    body = stripTvOuterFence(cleaned),
+                ),
             )
         }
         currentLines.clear()
@@ -118,6 +118,7 @@ internal fun parseTvReportSections(markdown: String, fallbackTitle: String): Lis
                     currentTitle = fallbackTitle
                     continue
                 }
+
                 trimmed.startsWith("## ") -> {
                     flushSection()
                     currentTitle = trimmed.removePrefix("## ").trim().ifEmpty { fallbackTitle }
@@ -156,7 +157,7 @@ fun TvReportScreen(
     saveFilePath: String?,
     onBack: () -> Unit,
     onShareFullReport: () -> Unit,
-    onSaveToFile: () -> Unit
+    onSaveToFile: () -> Unit,
 ) {
     val primaryActionFocus = remember { FocusRequester() }
     var showRawMarkdown by remember { mutableStateOf(false) }
@@ -177,32 +178,32 @@ fun TvReportScreen(
         modifier = Modifier.fillMaxSize(),
         colors = SurfaceDefaults.colors(
             containerColor = MaterialTheme.colorScheme.background,
-            contentColor = MaterialTheme.colorScheme.onBackground
-        )
+            contentColor = MaterialTheme.colorScheme.onBackground,
+        ),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = 32.dp, vertical = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(
                     modifier = Modifier.weight(1f),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     IconButton(
                         onClick = onBack,
-                        modifier = Modifier.testTag("tv_report_back_button")
+                        modifier = Modifier.testTag("tv_report_back_button"),
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.tv_settings_close)
+                            contentDescription = stringResource(R.string.tv_settings_close),
                         )
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -211,7 +212,7 @@ fun TvReportScreen(
                             style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            overflow = TextOverflow.Ellipsis,
                         )
                         val metaLine = subtitle ?: stringResource(R.string.report_section_badge)
                         Text(
@@ -219,7 +220,7 @@ fun TvReportScreen(
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.primary,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
@@ -229,12 +230,12 @@ fun TvReportScreen(
                         onClick = onShareFullReport,
                         modifier = Modifier
                             .focusRequester(primaryActionFocus)
-                            .testTag("tv_report_share_button")
+                            .testTag("tv_report_share_button"),
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Share,
                             contentDescription = null,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(16.dp),
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(text = stringResource(R.string.report_action_share))
@@ -243,12 +244,12 @@ fun TvReportScreen(
                     if (!saveFilePath.isNullOrBlank()) {
                         OutlinedButton(
                             onClick = onSaveToFile,
-                            modifier = Modifier.testTag("tv_report_save_button")
+                            modifier = Modifier.testTag("tv_report_save_button"),
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Save,
                                 contentDescription = null,
-                                modifier = Modifier.size(16.dp)
+                                modifier = Modifier.size(16.dp),
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(text = stringResource(R.string.report_action_save))
@@ -257,7 +258,7 @@ fun TvReportScreen(
 
                     OutlinedButton(
                         onClick = { showRawMarkdown = !showRawMarkdown },
-                        modifier = Modifier.testTag("tv_report_mode_toggle")
+                        modifier = Modifier.testTag("tv_report_mode_toggle"),
                     ) {
                         Text(
                             text = stringResource(
@@ -265,8 +266,8 @@ fun TvReportScreen(
                                     R.string.report_mode_sections
                                 } else {
                                     R.string.report_mode_markdown
-                                }
-                            )
+                                },
+                            ),
                         )
                     }
                 }
@@ -279,7 +280,7 @@ fun TvReportScreen(
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
 
@@ -288,28 +289,28 @@ fun TvReportScreen(
                     shape = RoundedCornerShape(12.dp),
                     colors = SurfaceDefaults.colors(
                         containerColor = MaterialTheme.colorScheme.surface,
-                        contentColor = MaterialTheme.colorScheme.error
+                        contentColor = MaterialTheme.colorScheme.error,
                     ),
                     border = Border(BorderStroke(1.dp, MaterialTheme.colorScheme.error)),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .testTag("tv_report_truncated_banner")
+                        .testTag("tv_report_truncated_banner"),
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.WarningAmber,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(18.dp),
                         )
                         Text(
                             text = stringResource(R.string.report_truncated_notice),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = MaterialTheme.colorScheme.onSurface,
                         )
                     }
                 }
@@ -321,7 +322,7 @@ fun TvReportScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f)
-                        .testTag("tv_report_raw_markdown_box")
+                        .testTag("tv_report_raw_markdown_box"),
                 )
             } else {
                 LazyColumn(
@@ -330,17 +331,17 @@ fun TvReportScreen(
                         .weight(1f)
                         .testTag("tv_report_section_list"),
                     contentPadding = PaddingValues(bottom = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     itemsIndexed(
                         items = sections,
                         key = { _, section -> section.id },
-                        contentType = { _, _ -> "tv_report_section" }
+                        contentType = { _, _ -> "tv_report_section" },
                     ) { index, section ->
                         TvReportSectionCard(
                             section = section,
                             sectionIndex = index,
-                            modifier = Modifier.testTag("tv_report_section_$index")
+                            modifier = Modifier.testTag("tv_report_section_$index"),
                         )
                     }
                 }
@@ -353,7 +354,7 @@ fun TvReportScreen(
 private fun TvReportSectionCard(
     section: TvReportSection,
     sectionIndex: Int,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val cardShape = RoundedCornerShape(14.dp)
     var sectionFocused by remember { mutableStateOf(false) }
@@ -362,39 +363,39 @@ private fun TvReportSectionCard(
         shape = cardShape,
         colors = SurfaceDefaults.colors(
             containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.onSurface
+            contentColor = MaterialTheme.colorScheme.onSurface,
         ),
         border = Border(
             BorderStroke(
                 width = if (sectionFocused) 2.dp else 1.dp,
-                color = if (sectionFocused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.border
-            )
+                color = if (sectionFocused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.border,
+            ),
         ),
         modifier = modifier
             .fillMaxWidth()
-            .onFocusChanged { sectionFocused = it.hasFocus }
+            .onFocusChanged { sectionFocused = it.hasFocus },
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Icon(
                     imageVector = Icons.Rounded.BugReport,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(18.dp),
                 )
                 Text(
                     text = section.title,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
 
@@ -405,7 +406,7 @@ private fun TvReportSectionCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(max = 320.dp)
-                    .testTag("tv_report_section_body_$sectionIndex")
+                    .testTag("tv_report_section_body_$sectionIndex"),
             )
         }
     }
@@ -414,13 +415,13 @@ private fun TvReportSectionCard(
 @Composable
 private fun TvReportMarkdownBox(
     markdown: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     TvScrollableLogBox(
         text = markdown,
         shape = RoundedCornerShape(12.dp),
         contentPadding = 14.dp,
-        modifier = modifier.heightIn(min = 160.dp)
+        modifier = modifier.heightIn(min = 160.dp),
     )
 }
 
@@ -430,7 +431,7 @@ private fun TvScrollableLogBox(
     shape: RoundedCornerShape,
     contentPadding: Dp,
     modifier: Modifier = Modifier,
-    stepPx: Float = 180f
+    stepPx: Float = 180f,
 ) {
     val vScroll = rememberScrollState()
     val hScroll = rememberScrollState()
@@ -443,7 +444,7 @@ private fun TvScrollableLogBox(
             .border(
                 width = if (boxFocused) 2.dp else 1.dp,
                 color = if (boxFocused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.border,
-                shape = shape
+                shape = shape,
             )
             .onFocusChanged { boxFocused = it.isFocused }
             .focusable()
@@ -458,6 +459,7 @@ private fun TvScrollableLogBox(
                                 false
                             }
                         }
+
                         Key.DirectionUp -> {
                             if (vScroll.value > 0) {
                                 vScroll.dispatchRawDelta(-stepPx)
@@ -466,6 +468,7 @@ private fun TvScrollableLogBox(
                                 false
                             }
                         }
+
                         Key.PageDown -> {
                             if (vScroll.value < vScroll.maxValue) {
                                 vScroll.dispatchRawDelta(stepPx * 3f)
@@ -474,6 +477,7 @@ private fun TvScrollableLogBox(
                                 false
                             }
                         }
+
                         Key.PageUp -> {
                             if (vScroll.value > 0) {
                                 vScroll.dispatchRawDelta(-stepPx * 3f)
@@ -482,6 +486,7 @@ private fun TvScrollableLogBox(
                                 false
                             }
                         }
+
                         Key.DirectionRight -> {
                             if (hScroll.value < hScroll.maxValue) {
                                 hScroll.dispatchRawDelta(stepPx)
@@ -490,6 +495,7 @@ private fun TvScrollableLogBox(
                                 false
                             }
                         }
+
                         Key.DirectionLeft -> {
                             if (hScroll.value > 0) {
                                 hScroll.dispatchRawDelta(-stepPx)
@@ -498,13 +504,14 @@ private fun TvScrollableLogBox(
                                 false
                             }
                         }
+
                         else -> false
                     }
                 } else {
                     false
                 }
             }
-            .padding(contentPadding)
+            .padding(contentPadding),
     ) {
         Text(
             text = text,
@@ -514,7 +521,7 @@ private fun TvScrollableLogBox(
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier
                 .verticalScroll(vScroll)
-                .horizontalScroll(hScroll)
+                .horizontalScroll(hScroll),
         )
     }
 }

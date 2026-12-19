@@ -26,13 +26,13 @@ class TvExtraKeysFocusTest {
     fun reload_setsFocusableGridBoundsAndBoundaryClamping() {
         val themedContext = ContextThemeWrapper(
             RuntimeEnvironment.getApplication(),
-            R.style.Theme_TermuxActivity_DayNight_NoActionBar
+            R.style.Theme_TermuxActivity_DayNight_NoActionBar,
         )
         val extraKeysView = ExtraKeysView(themedContext, null)
         val info = ExtraKeysInfo(
             "[[\"ESC\", \"TAB\", \"HOME\"], [\"CTRL\", \"ALT\", \"LEFT\"]]",
             "default",
-            ExtraKeysConstants.CONTROL_CHARS_ALIASES
+            ExtraKeysConstants.CONTROL_CHARS_ALIASES,
         )
 
         extraKeysView.reload(info, 80f)
@@ -73,13 +73,13 @@ class TvExtraKeysFocusTest {
     fun boundaryKeys_consumeEdgeDpadMovement() {
         val themedContext = ContextThemeWrapper(
             RuntimeEnvironment.getApplication(),
-            R.style.Theme_TermuxActivity_DayNight_NoActionBar
+            R.style.Theme_TermuxActivity_DayNight_NoActionBar,
         )
         val extraKeysView = ExtraKeysView(themedContext, null)
         val info = ExtraKeysInfo(
             "[[\"ESC\", \"HOME\"], [\"CTRL\", \"RIGHT\"]]",
             "default",
-            ExtraKeysConstants.CONTROL_CHARS_ALIASES
+            ExtraKeysConstants.CONTROL_CHARS_ALIASES,
         )
 
         extraKeysView.reload(info, 80f)

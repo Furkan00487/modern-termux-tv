@@ -29,8 +29,8 @@ class HelpActivity : ComponentActivity() {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     colors = SurfaceDefaults.colors(
-                        containerColor = MaterialTheme.colorScheme.background
-                    )
+                        containerColor = MaterialTheme.colorScheme.background,
+                    ),
                 ) {
                     TvWebViewerContent(
                         initialTitle = helpTitle,
@@ -38,7 +38,7 @@ class HelpActivity : ComponentActivity() {
                         onClose = { finish() },
                         onOpenInBrowser = { targetUrl ->
                             TvPreferencesStore.openExternalUrl(this@HelpActivity, targetUrl)
-                        }
+                        },
                     )
                 }
             }

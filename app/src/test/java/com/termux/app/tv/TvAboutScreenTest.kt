@@ -59,7 +59,7 @@ class TvAboutScreenTest {
                     aboutInfo = info,
                     showDonate = true,
                     onOpenReportOverlay = { showReport = true },
-                    onOpenUrl = { _, _ -> }
+                    onOpenUrl = { _, _ -> },
                 )
             }
         }
@@ -76,7 +76,7 @@ class TvAboutScreenTest {
         composeRule.onNodeWithTag("tv_about_list")
             .performScrollToNode(hasTestTag("tv_about_report_issue"))
         composeRule.onNodeWithText(
-            context.getString(R.string.tv_settings_about_report_issue, TermuxConstants.MODERN_TERMUX_VARIANT_NAME)
+            context.getString(R.string.tv_settings_about_report_issue, TermuxConstants.MODERN_TERMUX_VARIANT_NAME),
         ).assertIsDisplayed()
 
         composeRule.onNodeWithTag("tv_about_list")
@@ -113,7 +113,7 @@ class TvAboutScreenTest {
                     initialTitle = "Termux Issues (Upstream)",
                     initialUrl = url,
                     onClose = {},
-                    onOpenInBrowser = { openedExternally = it }
+                    onOpenInBrowser = { openedExternally = it },
                 )
             }
         }
@@ -138,7 +138,7 @@ class TvAboutScreenTest {
             TermuxTvTheme {
                 TvSystemReportOverlay(
                     aboutInfo = info,
-                    onDismiss = {}
+                    onDismiss = {},
                 )
             }
         }
@@ -178,7 +178,7 @@ class TvAboutScreenTest {
                     initialTitle = title,
                     initialUrl = url,
                     onClose = {},
-                    onOpenInBrowser = { opened += "$callbackTag:$it" }
+                    onOpenInBrowser = { opened += "$callbackTag:$it" },
                 )
             }
         }
@@ -206,9 +206,9 @@ class TvAboutScreenTest {
         assertEquals(
             listOf(
                 "first:https://github.com/Furkan00487/modern-termux-tv",
-                "second:https://termux.dev/docs"
+                "second:https://termux.dev/docs",
             ),
-            opened
+            opened,
         )
     }
 
@@ -225,7 +225,7 @@ class TvAboutScreenTest {
                         initialTitle = "Docs",
                         initialUrl = TermuxConstants.TERMUX_DOCS_URL,
                         onClose = { showWeb = false },
-                        onOpenInBrowser = {}
+                        onOpenInBrowser = {},
                     )
                 }
             }
@@ -267,7 +267,7 @@ class TvAboutScreenTest {
                 if (showReport) {
                     TvSystemReportOverlay(
                         aboutInfo = info,
-                        onDismiss = { showReport = false }
+                        onDismiss = { showReport = false },
                     )
                 }
             }

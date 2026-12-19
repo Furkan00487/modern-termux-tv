@@ -1,9 +1,11 @@
+import org.gradle.api.logging.Logger
 import java.io.BufferedOutputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.math.BigInteger
+import java.net.HttpURLConnection
 import java.net.URI
 import java.nio.charset.StandardCharsets
 import java.security.DigestInputStream
@@ -13,11 +15,11 @@ import java.util.regex.Pattern
 import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
-import org.gradle.api.logging.Logger
 
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.androidx.baselineprofile)
 }
 
 // The packageVariant defines the bootstrap variant that will be included in the app APK.
@@ -41,6 +43,12 @@ extra["bootstrapMaxRelease"] = bootstrapMaxRelease
 val appVersionName = System.getenv("TERMUX_APP_VERSION_NAME") ?: ""
 val splitAPKsForDebugBuilds = System.getenv("TERMUX_SPLIT_APKS_FOR_DEBUG_BUILDS") ?: "1"
 val splitAPKsForReleaseBuilds = System.getenv("TERMUX_SPLIT_APKS_FOR_RELEASE_BUILDS") ?: "1"
+val includeX64 = System.getenv("TERMUX_BASELINE_PROFILE_X86_64") == "1"
+val targetAbis = if (includeX64) {
+    listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+} else {
+    listOf("arm64-v8a", "armeabi-v7a")
+}
 
 android {
     namespace = "com.termux"
@@ -81,18 +89,20 @@ android {
         externalNativeBuild {
             ndkBuild {
                 cFlags.addAll(
-                    listOf("-std=c11", "-Wall", "-Wextra", "-Werror", "-Os", "-fno-stack-protector", "-Wl,--gc-sections")
+                    listOf("-std=c11", "-Wall", "-Wextra", "-Werror", "-Os", "-fno-stack-protector", "-Wl,--gc-sections"),
                 )
-                abiFilters.addAll(listOf("arm64-v8a", "armeabi-v7a"))
+                abiFilters.addAll(targetAbis)
             }
         }
 
         splits {
             abi {
-                isEnable = ((gradle.startParameter.taskNames.any { it.contains("Debug") } && splitAPKsForDebugBuilds == "1") ||
-                    (gradle.startParameter.taskNames.any { it.contains("Release") } && splitAPKsForReleaseBuilds == "1"))
+                isEnable = (
+                    (gradle.startParameter.taskNames.any { it.contains("Debug") } && splitAPKsForDebugBuilds == "1") ||
+                        (gradle.startParameter.taskNames.any { it.contains("Release") } && splitAPKsForReleaseBuilds == "1")
+                    )
                 reset()
-                include("arm64-v8a", "armeabi-v7a")
+                include(*targetAbis.toTypedArray())
                 isUniversalApk = false
             }
         }
@@ -126,7 +136,7 @@ android {
             isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+                "proguard-rules.pro",
             )
         }
 
@@ -187,6 +197,7 @@ dependencies {
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.profileinstaller)
     implementation(libs.androidx.tv.material)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
@@ -198,6 +209,7 @@ dependencies {
 
     implementation(project(":terminal-view"))
     implementation(project(":termux-shared"))
+    baselineProfile(project(":baselineprofile"))
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
@@ -223,6 +235,7 @@ fun fetchVerifiedMkshBinary(appProjectDir: File, buildLogger: Logger, arch: Stri
     val debChecksum = when (arch) {
         "aarch64" -> "856a21c1ce59485ae362b3517f513815e23d672fd9284516dd851b279d1afcdf"
         "arm" -> "a20d953e5e523508954be836036297d009e9e50bb62569453201236b76346616"
+        "x86_64" -> "7ccd683c4589fd6a8f5b6d41aa51f40f499d5632b4b151aac4fe0a6712433790"
         else -> throw GradleException("Unsupported arch for mksh package: $arch")
     }
 
@@ -249,8 +262,9 @@ fun fetchVerifiedMkshBinary(appProjectDir: File, buildLogger: Logger, arch: Stri
     if (!verifyFile(debFile)) {
         debFile.delete()
         buildLogger.quiet("Downloading $debUrl ...")
-        val conn = URI(debUrl).toURL().openConnection()
-        conn.setInstanceFollowRedirects(true)
+        val conn = (URI(debUrl).toURL().openConnection() as HttpURLConnection).apply {
+            instanceFollowRedirects = true
+        }
         conn.getInputStream().use { input ->
             debFile.outputStream().use { out ->
                 input.copyTo(out)
@@ -264,9 +278,12 @@ fun fetchVerifiedMkshBinary(appProjectDir: File, buildLogger: Logger, arch: Stri
 
     val binFile = File(cacheDir, "mksh-$arch")
     val proc = ProcessBuilder(
-        "sh", "-c",
+        "sh",
+        "-c",
         "dpkg-deb --fsys-tarfile \"${'$'}1\" | tar -xOf - ./data/data/com.termux/files/usr/bin/mksh > \"${'$'}2\"",
-        "sh", debFile.absolutePath, binFile.absolutePath
+        "sh",
+        debFile.absolutePath,
+        binFile.absolutePath,
     )
         .redirectErrorStream(true)
         .start()
@@ -426,8 +443,9 @@ fun downloadBootstrap(appProjectDir: File, buildLogger: Logger, arch: String, ex
     buildLogger.quiet("Downloading $remoteUrl ...")
 
     file.parentFile.mkdirs()
-    val connection = URI(remoteUrl).toURL().openConnection()
-    connection.setInstanceFollowRedirects(true)
+    val connection = (URI(remoteUrl).toURL().openConnection() as HttpURLConnection).apply {
+        instanceFollowRedirects = true
+    }
     digest.reset()
     DigestInputStream(connection.getInputStream(), digest).use { digestStream ->
         BufferedOutputStream(FileOutputStream(file)).use { out ->
@@ -465,11 +483,16 @@ val downloadBootstraps = tasks.register("downloadBootstraps") {
                 val version = "2026.02.12-r1%2Bapt.android-7"
                 downloadBootstrap(appProjectDir, buildLogger, "aarch64", "ea2aeba8819e517db711f8c32369e89e7c52cee73e07930ff91185e1ab93f4f3", version)
                 downloadBootstrap(appProjectDir, buildLogger, "arm", "a38f4d3b2f735f83be2bf54eff463e86dc32a3e2f9f861c1557c4378d249c018", version)
+                if (includeX64) {
+                    downloadBootstrap(appProjectDir, buildLogger, "x86_64", "b7fd0f2e3a4de534be3144f9f91acc768630fc463eaf134ab2e64c545e834f7a", version)
+                }
             }
+
             "apt-android-5" -> {
                 val version = "2022.04.28-r6%2B$configuredPackageVariant"
                 downloadBootstrap(appProjectDir, buildLogger, "aarch64", "913609d439415c828c5640be1b0561467e539cb1c7080662decaaca2fb4820e7", version)
             }
+
             else -> throw GradleException("Unsupported TERMUX_PACKAGE_VARIANT \"$configuredPackageVariant\"")
         }
     }

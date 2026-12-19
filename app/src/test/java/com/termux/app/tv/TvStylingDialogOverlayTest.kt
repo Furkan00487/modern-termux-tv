@@ -54,7 +54,7 @@ class TvStylingDialogOverlayTest {
                 if (showDialog) {
                     TvStylingDialogOverlay(
                         onInstall = { installed = true },
-                        onDismiss = { showDialog = false }
+                        onDismiss = { showDialog = false },
                     )
                 }
             }
@@ -105,7 +105,7 @@ class TvStylingDialogOverlayTest {
                     TvKillSessionConfirmationOverlay(
                         pid = 4242,
                         onConfirm = { confirmed = true },
-                        onDismiss = { showDialog = false }
+                        onDismiss = { showDialog = false },
                     )
                 }
             }
@@ -157,14 +157,14 @@ class TvStylingDialogOverlayTest {
                             isSessionRunning = true,
                             hasSelectedText = false,
                             autoFillEnabled = false,
-                            keepScreenOn = false
+                            keepScreenOn = false,
                         ),
                         onAction = { selectedAction = it },
                         onToggleKeepScreenOn = {
                             keepScreenOn = !keepScreenOn
                             keepScreenOn
                         },
-                        onDismiss = { showMenu = false }
+                        onDismiss = { showMenu = false },
                     )
                 }
             }
@@ -223,7 +223,7 @@ class TvStylingDialogOverlayTest {
                 LowRamWarningOverlay(
                     formattedMemory = "1.7 GiB",
                     onDismiss = { dismissed = true },
-                    onDontShowAgain = { dontShowAgain = true }
+                    onDontShowAgain = { dontShowAgain = true },
                 )
             }
         }
@@ -260,7 +260,7 @@ class TvStylingDialogOverlayTest {
                 TvUrlSelectionOverlay(
                     urls = emptyList(),
                     onOpenUrl = {},
-                    onDismiss = { dismissed = true }
+                    onDismiss = { dismissed = true },
                 )
             }
         }
@@ -289,7 +289,7 @@ class TvStylingDialogOverlayTest {
                 TvUrlSelectionOverlay(
                     urls = urls,
                     onOpenUrl = { opened.add(it) },
-                    onDismiss = { dismissed = true }
+                    onDismiss = { dismissed = true },
                 )
             }
         }

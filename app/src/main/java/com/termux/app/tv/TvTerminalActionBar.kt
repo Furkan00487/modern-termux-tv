@@ -1,5 +1,6 @@
 package com.termux.app.tv
 
+import android.view.KeyEvent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -40,7 +41,6 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import android.view.KeyEvent
 import androidx.tv.material3.Button
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
@@ -71,10 +71,12 @@ class TvDpadLongPressGuard {
         if (!suppressNextCenterUp) return false
         return when (action) {
             KeyEvent.ACTION_DOWN -> true
+
             KeyEvent.ACTION_UP -> {
                 suppressNextCenterUp = false
                 true
             }
+
             else -> false
         }
     }
@@ -91,10 +93,8 @@ object TvDpadCenterPolicy {
     fun shouldSendEnter(
         isAlternateBufferActive: Boolean,
         isMouseTrackingActive: Boolean,
-        isSoftKeyboardVisible: Boolean
-    ): Boolean {
-        return isAlternateBufferActive || isMouseTrackingActive || isSoftKeyboardVisible
-    }
+        isSoftKeyboardVisible: Boolean,
+    ): Boolean = isAlternateBufferActive || isMouseTrackingActive || isSoftKeyboardVisible
 }
 
 class TvActionBarBridge(
@@ -105,7 +105,7 @@ class TvActionBarBridge(
     private val onScrollDown: () -> Unit,
     private val onOpenContextMenu: () -> Unit,
     private val onOpenSettings: () -> Unit,
-    private val onReturnToTerminal: () -> Unit
+    private val onReturnToTerminal: () -> Unit,
 ) {
     var scrollMode by mutableStateOf(false)
         private set
@@ -115,7 +115,7 @@ class TvActionBarBridge(
 
     fun bind(composeView: ComposeView) {
         composeView.setViewCompositionStrategy(
-            ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
+            ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed,
         )
         composeView.setContent {
             TermuxTvTheme {
@@ -130,7 +130,7 @@ class TvActionBarBridge(
                     onScrollDown = onScrollDown,
                     onOpenContextMenu = onOpenContextMenu,
                     onOpenSettings = onOpenSettings,
-                    onReturnToTerminal = onReturnToTerminal
+                    onReturnToTerminal = onReturnToTerminal,
                 )
             }
         }
@@ -163,7 +163,7 @@ fun TvTerminalActionBar(
     onScrollDown: () -> Unit,
     onOpenContextMenu: () -> Unit,
     onOpenSettings: () -> Unit,
-    onReturnToTerminal: () -> Unit
+    onReturnToTerminal: () -> Unit,
 ) {
     val firstFocus = remember { FocusRequester() }
 
@@ -176,7 +176,7 @@ fun TvTerminalActionBar(
     Surface(
         colors = SurfaceDefaults.colors(
             containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.onSurface
+            contentColor = MaterialTheme.colorScheme.onSurface,
         ),
         modifier = Modifier
             .fillMaxWidth()
@@ -184,13 +184,15 @@ fun TvTerminalActionBar(
                 val isExitKey = event.key == Key.Back || event.key == Key.Escape || event.key == Key.DirectionDown
                 when {
                     isExitKey && event.type == KeyEventType.KeyDown -> true
+
                     isExitKey && event.type == KeyEventType.KeyUp -> {
                         onReturnToTerminal()
                         true
                     }
+
                     else -> false
                 }
-            }
+            },
     ) {
         Row(
             modifier = Modifier
@@ -198,137 +200,137 @@ fun TvTerminalActionBar(
                 .padding(horizontal = 16.dp, vertical = 6.dp)
                 .focusRestorer(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             OutlinedButton(
                 onClick = onOpenDrawer,
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                modifier = Modifier.focusRequester(firstFocus)
+                modifier = Modifier.focusRequester(firstFocus),
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.List,
                     contentDescription = null,
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(16.dp),
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = stringResource(R.string.tv_bar_sessions),
-                    maxLines = 1
+                    maxLines = 1,
                 )
             }
 
             OutlinedButton(
                 onClick = onShowKeyboard,
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
             ) {
                 Icon(
                     imageVector = Icons.Default.Keyboard,
                     contentDescription = null,
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(16.dp),
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = stringResource(R.string.action_toggle_soft_keyboard),
-                    maxLines = 1
+                    maxLines = 1,
                 )
             }
 
             OutlinedButton(
                 onClick = onFocusExtraKeys,
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.KeyboardReturn,
                     contentDescription = null,
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(16.dp),
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = stringResource(R.string.tv_bar_extra_keys),
-                    maxLines = 1
+                    maxLines = 1,
                 )
             }
 
             if (scrollMode) {
                 Button(
                     onClick = onToggleScrollMode,
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                 ) {
                     Icon(
                         imageVector = Icons.Default.UnfoldMore,
                         contentDescription = null,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(16.dp),
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = stringResource(R.string.tv_bar_scroll_on),
-                        maxLines = 1
+                        maxLines = 1,
                     )
                 }
             } else {
                 OutlinedButton(
                     onClick = onToggleScrollMode,
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                 ) {
                     Icon(
                         imageVector = Icons.Default.UnfoldMore,
                         contentDescription = null,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(16.dp),
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = stringResource(R.string.tv_bar_scroll),
-                        maxLines = 1
+                        maxLines = 1,
                     )
                 }
             }
 
             OutlinedButton(
                 onClick = onScrollUp,
-                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
             ) {
                 Icon(
                     imageVector = Icons.Default.KeyboardArrowUp,
                     contentDescription = stringResource(R.string.tv_bar_scroll_up),
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(18.dp),
                 )
             }
 
             OutlinedButton(
                 onClick = onScrollDown,
-                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
             ) {
                 Icon(
                     imageVector = Icons.Default.KeyboardArrowDown,
                     contentDescription = stringResource(R.string.tv_bar_scroll_down),
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(18.dp),
                 )
             }
 
             OutlinedButton(
                 onClick = onOpenContextMenu,
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
             ) {
                 Icon(
                     imageVector = Icons.Default.Menu,
                     contentDescription = null,
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(16.dp),
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = stringResource(R.string.tv_bar_menu),
-                    maxLines = 1
+                    maxLines = 1,
                 )
             }
 
             OutlinedButton(
                 onClick = onOpenSettings,
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
             ) {
                 Icon(
                     imageVector = Icons.Default.Settings,
                     contentDescription = stringResource(R.string.action_open_settings),
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(16.dp),
                 )
             }
 
@@ -347,7 +349,7 @@ fun TvTerminalActionBar(
                     MaterialTheme.colorScheme.onSurfaceVariant
                 },
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }

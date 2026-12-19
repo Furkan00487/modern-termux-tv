@@ -75,7 +75,7 @@ import kotlinx.coroutines.withContext
 
 private data class ActiveLogLevelPicker(
     val currentLevel: Int,
-    val onSelect: (Int) -> Unit
+    val onSelect: (Int) -> Unit,
 )
 
 object TvSettingsHost {
@@ -132,23 +132,25 @@ fun TvSettingsScreen(onBack: () -> Unit) {
                 val isBackKey = event.key == Key.Back || event.key == Key.Escape
                 when {
                     isBackKey && event.type == KeyEventType.KeyDown -> true
+
                     isBackKey && event.type == KeyEventType.KeyUp -> {
                         onBack()
                         true
                     }
+
                     else -> false
                 }
-            }
+            },
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = 48.dp, vertical = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp)
+            verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 IconButton(
                     onClick = onBack,
@@ -160,20 +162,22 @@ fun TvSettingsScreen(onBack: () -> Unit) {
                                 }
                                 true
                             }
+
                             Key.DirectionLeft, Key.DirectionUp -> true
+
                             else -> false
                         }
-                    }
+                    },
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.action_cancel)
+                        contentDescription = stringResource(R.string.action_cancel),
                     )
                 }
                 Text(
                     text = stringResource(R.string.title_activity_termux_settings),
                     style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onBackground
+                    color = MaterialTheme.colorScheme.onBackground,
                 )
             }
 
@@ -181,13 +185,13 @@ fun TvSettingsScreen(onBack: () -> Unit) {
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(32.dp)
+                horizontalArrangement = Arrangement.spacedBy(32.dp),
             ) {
                 LazyColumn(
                     modifier = Modifier
                         .width(300.dp)
                         .fillMaxHeight(),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     itemsIndexed(categories, key = { _, item -> item.section.name }) { idx, item ->
                         val mod = Modifier
@@ -213,13 +217,13 @@ fun TvSettingsScreen(onBack: () -> Unit) {
                                 containerColor = MaterialTheme.colorScheme.surface,
                                 contentColor = MaterialTheme.colorScheme.onSurface,
                                 selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                selectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                selectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                             ),
                             headlineContent = {
                                 Text(
                                     text = item.title,
                                     maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                             },
                             supportingContent = {
@@ -227,9 +231,9 @@ fun TvSettingsScreen(onBack: () -> Unit) {
                                     text = item.subtitle,
                                     style = MaterialTheme.typography.bodyMedium,
                                     maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis
+                                    overflow = TextOverflow.Ellipsis,
                                 )
-                            }
+                            },
                         )
                     }
                 }
@@ -237,7 +241,7 @@ fun TvSettingsScreen(onBack: () -> Unit) {
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .fillMaxHeight()
+                        .fillMaxHeight(),
                 ) {
                     when (selectedSection) {
                         SettingsSection.TERMUX_DEBUGGING -> {
@@ -262,19 +266,21 @@ fun TvSettingsScreen(onBack: () -> Unit) {
                                             refreshRevision++
                                         }
                                     }
-                                } else null,
+                                } else {
+                                    null
+                                },
                                 toggles = toggles,
                                 onToggle = { toggle ->
                                     if (prefs != null) {
                                         TvPreferencesStore.setBooleanPreference(
                                             prefs,
                                             toggle.key,
-                                            !toggle.checked
+                                            !toggle.checked,
                                         )
                                         refreshRevision++
                                     }
                                 },
-                                firstFocusRequester = rightPaneFocus
+                                firstFocusRequester = rightPaneFocus,
                             )
                         }
 
@@ -295,12 +301,12 @@ fun TvSettingsScreen(onBack: () -> Unit) {
                                         TvPreferencesStore.setBooleanPreference(
                                             prefs,
                                             toggle.key,
-                                            !toggle.checked
+                                            !toggle.checked,
                                         )
                                         refreshRevision++
                                     }
                                 },
-                                firstFocusRequester = rightPaneFocus
+                                firstFocusRequester = rightPaneFocus,
                             )
                         }
 
@@ -321,19 +327,20 @@ fun TvSettingsScreen(onBack: () -> Unit) {
                                         TvPreferencesStore.setBooleanPreference(
                                             prefs,
                                             toggle.key,
-                                            !toggle.checked
+                                            !toggle.checked,
                                         )
                                         refreshRevision++
                                     }
                                 },
-                                firstFocusRequester = rightPaneFocus
+                                firstFocusRequester = rightPaneFocus,
                             )
                         }
 
                         SettingsSection.ADDON_API,
                         SettingsSection.ADDON_FLOAT,
                         SettingsSection.ADDON_TASKER,
-                        SettingsSection.ADDON_WIDGET -> {
+                        SettingsSection.ADDON_WIDGET,
+                        -> {
                             val currentLevel = remember(selectedSection, refreshRevision) {
                                 readAddonLogLevel(context, selectedSection)
                             }
@@ -349,7 +356,7 @@ fun TvSettingsScreen(onBack: () -> Unit) {
                                 },
                                 toggles = emptyList(),
                                 onToggle = {},
-                                firstFocusRequester = rightPaneFocus
+                                firstFocusRequester = rightPaneFocus,
                             )
                         }
 
@@ -365,7 +372,7 @@ fun TvSettingsScreen(onBack: () -> Unit) {
                                         TvPreferencesStore.openExternalUrl(context, url)
                                     }
                                 },
-                                reportButtonFocus = rightPaneFocus
+                                reportButtonFocus = rightPaneFocus,
                             )
                         }
                     }
@@ -382,14 +389,14 @@ fun TvSettingsScreen(onBack: () -> Unit) {
                     picker.onSelect(level)
                     activePicker = null
                 },
-                onDismiss = { activePicker = null }
+                onDismiss = { activePicker = null },
             )
         }
 
         if (showSystemReport) {
             TvSystemReportOverlay(
                 aboutInfo = aboutInfo,
-                onDismiss = { showSystemReport = false }
+                onDismiss = { showSystemReport = false },
             )
         }
 
@@ -401,7 +408,7 @@ fun TvSettingsScreen(onBack: () -> Unit) {
                 onClose = { activeWebPage = null },
                 onOpenInBrowser = { targetUrl ->
                     TvPreferencesStore.openExternalUrl(context, targetUrl)
-                }
+                },
             )
         }
     }
@@ -413,12 +420,12 @@ private fun SettingsToggleAndPickerPane(
     onOpenLogLevel: (() -> Unit)?,
     toggles: List<ToggleSettingState>,
     onToggle: (ToggleSettingState) -> Unit,
-    firstFocusRequester: FocusRequester? = null
+    firstFocusRequester: FocusRequester? = null,
 ) {
     val hasLogLevelItem = currentLogLevelLabel != null && onOpenLogLevel != null
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (hasLogLevelItem) {
             item(key = "log_level") {
@@ -433,7 +440,7 @@ private fun SettingsToggleAndPickerPane(
                         .testTag("tv_settings_log_level_item"),
                     colors = ListItemDefaults.colors(
                         containerColor = MaterialTheme.colorScheme.surface,
-                        contentColor = MaterialTheme.colorScheme.onSurface
+                        contentColor = MaterialTheme.colorScheme.onSurface,
                     ),
                     headlineContent = {
                         Text(text = stringResource(R.string.termux_log_level_title))
@@ -441,15 +448,15 @@ private fun SettingsToggleAndPickerPane(
                     supportingContent = {
                         Text(
                             text = currentLogLevelLabel,
-                            style = MaterialTheme.typography.bodyMedium
+                            style = MaterialTheme.typography.bodyMedium,
                         )
                     },
                     trailingContent = {
                         Icon(
                             imageVector = Icons.Default.ChevronRight,
-                            contentDescription = null
+                            contentDescription = null,
                         )
-                    }
+                    },
                 )
             }
         }
@@ -469,7 +476,7 @@ private fun SettingsToggleAndPickerPane(
                     },
                 colors = ListItemDefaults.colors(
                     containerColor = MaterialTheme.colorScheme.surface,
-                    contentColor = MaterialTheme.colorScheme.onSurface
+                    contentColor = MaterialTheme.colorScheme.onSurface,
                 ),
                 headlineContent = {
                     Text(text = toggle.title)
@@ -477,15 +484,15 @@ private fun SettingsToggleAndPickerPane(
                 supportingContent = {
                     Text(
                         text = toggle.summary,
-                        style = MaterialTheme.typography.bodyMedium
+                        style = MaterialTheme.typography.bodyMedium,
                     )
                 },
                 trailingContent = {
                     Switch(
                         checked = toggle.checked,
-                        onCheckedChange = null
+                        onCheckedChange = null,
                     )
-                }
+                },
             )
         }
     }
@@ -497,13 +504,13 @@ private fun LogLevelPickerOverlay(
     options: List<PickerOption>,
     selectedValue: String,
     onSelect: (Int) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
 ) {
     val selectedFocus = remember { FocusRequester() }
 
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
         BackHandler(enabled = true) {
             onDismiss()
@@ -523,21 +530,23 @@ private fun LogLevelPickerOverlay(
                     val isBackKey = event.key == Key.Back || event.key == Key.Escape
                     when {
                         isBackKey && event.type == KeyEventType.KeyDown -> true
+
                         isBackKey && event.type == KeyEventType.KeyUp -> {
                             onDismiss()
                             true
                         }
+
                         else -> false
                     }
                 }
                 .testTag("tv_log_level_picker_overlay"),
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.Center,
         ) {
             Surface(
                 shape = RoundedCornerShape(20.dp),
                 colors = SurfaceDefaults.colors(
                     containerColor = MaterialTheme.colorScheme.surface,
-                    contentColor = MaterialTheme.colorScheme.onSurface
+                    contentColor = MaterialTheme.colorScheme.onSurface,
                 ),
                 tonalElevation = 8.dp,
                 modifier = Modifier
@@ -546,21 +555,21 @@ private fun LogLevelPickerOverlay(
                     .focusProperties {
                         onExit = { cancelFocusChange() }
                     }
-                    .focusGroup()
+                    .focusGroup(),
             ) {
                 Column(
                     modifier = Modifier.padding(24.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     Text(
                         text = stringResource(R.string.tv_settings_choose_value),
-                        style = MaterialTheme.typography.titleLarge
+                        style = MaterialTheme.typography.titleLarge,
                     )
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(1f, fill = false),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         itemsIndexed(options, key = { _, option -> option.value }) { index, option ->
                             val isSelected = option.value == selectedValue
@@ -583,23 +592,23 @@ private fun LogLevelPickerOverlay(
                                 modifier = itemMod,
                                 scale = ListItemDefaults.scale(
                                     focusedScale = 1.0f,
-                                    pressedScale = 1.0f
+                                    pressedScale = 1.0f,
                                 ),
                                 colors = ListItemDefaults.colors(
                                     containerColor = MaterialTheme.colorScheme.surfaceVariant,
                                     contentColor = MaterialTheme.colorScheme.onSurface,
                                     selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                    selectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                    selectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                 ),
                                 headlineContent = {
                                     Text(text = option.label)
-                                }
+                                },
                             )
                         }
                     }
                     OutlinedButton(
                         onClick = onDismiss,
-                        modifier = Modifier.testTag("tv_log_level_picker_cancel")
+                        modifier = Modifier.testTag("tv_log_level_picker_cancel"),
                     ) {
                         Text(text = stringResource(R.string.action_cancel))
                     }
@@ -609,14 +618,12 @@ private fun LogLevelPickerOverlay(
     }
 }
 
-private fun readAddonLogLevel(context: Context, section: SettingsSection): Int {
-    return when (section) {
-        SettingsSection.ADDON_API -> TermuxAPIAppSharedPreferences.build(context, false)?.getLogLevel(true) ?: 1
-        SettingsSection.ADDON_FLOAT -> TermuxFloatAppSharedPreferences.build(context, false)?.getLogLevel(true) ?: 1
-        SettingsSection.ADDON_TASKER -> TermuxTaskerAppSharedPreferences.build(context, false)?.getLogLevel(true) ?: 1
-        SettingsSection.ADDON_WIDGET -> TermuxWidgetAppSharedPreferences.build(context, false)?.getLogLevel(true) ?: 1
-        else -> 1
-    }
+private fun readAddonLogLevel(context: Context, section: SettingsSection): Int = when (section) {
+    SettingsSection.ADDON_API -> TermuxAPIAppSharedPreferences.build(context, false)?.getLogLevel(true) ?: 1
+    SettingsSection.ADDON_FLOAT -> TermuxFloatAppSharedPreferences.build(context, false)?.getLogLevel(true) ?: 1
+    SettingsSection.ADDON_TASKER -> TermuxTaskerAppSharedPreferences.build(context, false)?.getLogLevel(true) ?: 1
+    SettingsSection.ADDON_WIDGET -> TermuxWidgetAppSharedPreferences.build(context, false)?.getLogLevel(true) ?: 1
+    else -> 1
 }
 
 private fun writeAddonLogLevel(context: Context, section: SettingsSection, level: Int) {

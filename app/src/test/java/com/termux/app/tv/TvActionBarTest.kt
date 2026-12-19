@@ -19,7 +19,7 @@ class TvActionBarTest {
             onScrollDown = {},
             onOpenContextMenu = {},
             onOpenSettings = {},
-            onReturnToTerminal = {}
+            onReturnToTerminal = {},
         )
 
         assertFalse(bridge.scrollMode)
@@ -45,7 +45,7 @@ class TvActionBarTest {
             onScrollDown = {},
             onOpenContextMenu = {},
             onOpenSettings = {},
-            onReturnToTerminal = {}
+            onReturnToTerminal = {},
         )
 
         assertEquals(0, bridge.focusTrigger)
@@ -84,8 +84,8 @@ class TvActionBarTest {
             TvDpadCenterPolicy.shouldSendEnter(
                 isAlternateBufferActive = false,
                 isMouseTrackingActive = false,
-                isSoftKeyboardVisible = false
-            )
+                isSoftKeyboardVisible = false,
+            ),
         )
 
         // Alternate-buffer TUIs (vim, nano, htop) -> send Enter
@@ -93,8 +93,8 @@ class TvActionBarTest {
             TvDpadCenterPolicy.shouldSendEnter(
                 isAlternateBufferActive = true,
                 isMouseTrackingActive = false,
-                isSoftKeyboardVisible = false
-            )
+                isSoftKeyboardVisible = false,
+            ),
         )
 
         // Main-buffer TUIs with mouse tracking (e.g. ncurses dialog) -> send Enter
@@ -102,8 +102,8 @@ class TvActionBarTest {
             TvDpadCenterPolicy.shouldSendEnter(
                 isAlternateBufferActive = false,
                 isMouseTrackingActive = true,
-                isSoftKeyboardVisible = false
-            )
+                isSoftKeyboardVisible = false,
+            ),
         )
 
         // Normal shell prompt when soft keyboard is already visible -> send Enter
@@ -111,8 +111,8 @@ class TvActionBarTest {
             TvDpadCenterPolicy.shouldSendEnter(
                 isAlternateBufferActive = false,
                 isMouseTrackingActive = false,
-                isSoftKeyboardVisible = true
-            )
+                isSoftKeyboardVisible = true,
+            ),
         )
     }
 }
