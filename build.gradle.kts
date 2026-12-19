@@ -99,6 +99,8 @@ val forcedProjectDeps = listOf(
     libs.httpclient.get().toString(),
     libs.httpmime.get().toString(),
     libs.httpcore.get().toString(),
+    libs.wire.runtime.asProvider().get().toString(),
+    libs.wire.runtime.jvm.get().toString(),
 )
 
 allprojects {
