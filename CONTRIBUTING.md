@@ -30,7 +30,7 @@ Local split release builds (`./gradlew downloadBootstraps assembleRelease`) are 
 
 1. **Keep changes focused:** Submit one logical change per pull request. Avoid unrelated formatting edits, drive-by refactoring, or unsolicited modifications to CI workflows and Gradle dependencies.
 2. **Preserve TV UX and customizations:** Ensure changes work without a touchscreen via a standard TV D-pad remote, and preserve Compose for TV focus handling, `< 2 GiB` Low-RAM protection, `ExitKillPolicy`, and bundled `mksh` defaults.
-3. **Leave version bumps to releases:** Incrementing `versionCode` in `app/build.gradle` triggers bootstrap and MOTD updates in `TermuxInstaller`. Do not modify `versionCode` or `versionName` in regular feature or bugfix PRs unless coordinated with a maintainer.
+3. **Leave version bumps to releases:** Incrementing `versionCode` in `app/build.gradle.kts` triggers bootstrap and MOTD updates in `TermuxInstaller`. Do not modify `versionCode` or `versionName` in regular feature or bugfix PRs unless coordinated with a maintainer.
 4. **Commit conventions:** Use [Conventional Commits](https://www.conventionalcommits.org) prefixes (`feat:`, `fix:`, `refactor:`, `docs:`, `ci:`). Append `[skip ci]` to documentation-only commits.
 5. **Verifiable submissions only:** Report only tests and device checks you actually executed. Low-effort automated pull requests with unverified descriptions or broad unrelated diffs will be closed without review.
 

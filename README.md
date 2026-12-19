@@ -243,7 +243,7 @@ adb logcat -s "termux:*"
 
 - Keep pull requests focused and run `./gradlew test` prior to opening a PR.
 - Follow [Conventional Commits](https://www.conventionalcommits.org) (e.g. `feat: add dynamic notification icon`, `fix: handle null service instance`).
-- When releasing a new version, bump `versionCode` (+1 integer) and `versionName` (SemVer `major.minor.patch`) in `app/build.gradle` and submodule gradle files.
+- When releasing a new version, bump `versionCode` (+1 integer) and `versionName` (SemVer `major.minor.patch`) in `app/build.gradle.kts` and submodule `build.gradle.kts` files.
 - Place shared utilities in `termux-shared` to maintain modular separation.
 
 ---
