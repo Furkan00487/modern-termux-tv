@@ -180,6 +180,10 @@ android {
     }
 }
 
+baselineProfile {
+    dexLayoutOptimization = true
+}
+
 dependencies {
     implementation(libs.androidx.annotation)
     implementation(libs.androidx.core.ktx)
