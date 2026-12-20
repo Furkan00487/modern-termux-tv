@@ -153,6 +153,30 @@ fun TvAboutPane(
                 ),
             )
         }
+        val licenseUrl = "${TermuxConstants.MODERN_TERMUX_GITHUB_REPO_URL}/blob/master/LICENSE"
+        val noticeUrl = "${TermuxConstants.MODERN_TERMUX_GITHUB_REPO_URL}/blob/master/NOTICE"
+        add(
+            TvAboutLinkItem(
+                title = stringResource(R.string.tv_settings_about_license_title),
+                summary = stringResource(
+                    R.string.tv_settings_about_license_summary,
+                    licenseUrl.removePrefix("https://"),
+                ),
+                url = licenseUrl,
+                testTag = "tv_about_license_link",
+            ),
+        )
+        add(
+            TvAboutLinkItem(
+                title = stringResource(R.string.tv_settings_about_notice_title),
+                summary = stringResource(
+                    R.string.tv_settings_about_notice_summary,
+                    noticeUrl.removePrefix("https://"),
+                ),
+                url = noticeUrl,
+                testTag = "tv_about_notice_link",
+            ),
+        )
     }
 
     val upstreamLinks = buildList {

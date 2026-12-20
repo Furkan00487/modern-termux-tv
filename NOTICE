@@ -24,7 +24,7 @@ and modifications:
 
 - **Upstream base:** `termux/termux-app` (`v0.118.0`, `versionCode 118`),
   forked and modified starting **2026-10-20**.
-- **Summary of modifications (`2026-10-20` – `2026-11-16`):**
+- **Summary of modifications (`2026-10-20` – `2026-12-20`):**
   - `2026-10-20` – `2026-11-07`: compileSdk/targetSdk 36 updates, custom theme,
     `RECORD_AUDIO` / `termux-setup-microphone`, custom MOTD, Turkish
     localization, and multi-line paste confirmation (`v0.123.0`).
@@ -33,6 +33,24 @@ and modifications:
     default shell, added `< 2 GiB` low-RAM guard and safe TV exit cleanup,
     and migrated the TV interface to Jetpack Compose for TV with D-pad remote
     navigation.
+  - `2026-11-17` – `2026-12-20`:
+    - Added Sixel, iTerm2 OSC 1337, Bitmap, OSC 52 100 KB & Low-RAM image guard
+      (`v0.127.2`), TIFF decoding (`v0.130.7`), and scroll-position/scroll-lock
+      fixes (`v0.125.11`, `v0.128.2`).
+    - Upgraded package certificate checking to `SigningInfo` with key rotation
+      support (`v0.125.12`), added `BadParcelableException` guards
+      (`v0.130.8`), and upgraded release signing to v2/v3/v3.2 PQC hybrid.
+    - Migrated issue/crash/plugin reports, kill process overlay, More terminal
+      menu, and URL selection overlay with in-app WebView viewer to Compose for
+      TV (`v0.128.3`–`v0.130.3`), removing legacy `AlertDialog` fallbacks.
+    - Synced upstream `termux-app` bugfixes, accessibility updates, and
+      Gradle/Java deprecation fixes (`v0.127.0`, `v0.130.4`–`v0.131.8`).
+    - Migrated Gradle scripts to Kotlin DSL + `libs.versions.toml`, and added
+      Baseline Profiles and Spotless (`ktlint`).
+    - `2026-12-20`: Updated `NOTICE` with modification history and pinned
+      source references, added `LICENSE`/`NOTICE` links in `TvAboutScreen`, and
+      updated MOTD repository link away from the archived `modern-termux`
+      repository.
 
 ## Corresponding Source for Bundled Packages (GPLv3 §6)
 Release APKs built from this repository embed Termux bootstrap archives
@@ -40,12 +58,18 @@ sourced from the upstream `termux/termux-packages` project:
 
 - `apt-android-7` variant: `bootstrap-2026.02.12-r1+apt.android-7`
   (`bootstrap-aarch64.zip`, `bootstrap-arm.zip`)
-- `apt-android-5` variant (when selected): `bootstrap-2022.04.28-r6+apt-android-5`
+  - Release: https://github.com/termux/termux-packages/releases/tag/bootstrap-2026.02.12-r1%2Bapt.android-7
+- `apt-android-5` variant (when selected): `bootstrap-2022.04.28-r6+apt.android-5`
+  - Release: https://github.com/termux/termux-packages/releases/tag/bootstrap-2022.04.28-r6%2Bapt.android-5
 - Bundled `mksh` shell (`mksh_59c-5`, MirOS License): binary fetched from Termux
-  APT repository; build recipe/source reference in `termux/termux-packages`
-  (`packages/mksh`).
+  APT repository and verified by SHA-256 at build time (`app/build.gradle.kts`):
+  - `aarch64`: `856a21c1ce59485ae362b3517f513815e23d672fd9284516dd851b279d1afcdf`
+  - `arm`: `a20d953e5e523508954be836036297d009e9e50bb62569453201236b76346616`
+  - `x86_64`: `7ccd683c4589fd6a8f5b6d41aa51f40f499d5632b4b151aac4fe0a6712433790`
+  - Build recipe/source reference:
+    https://github.com/termux/termux-packages/tree/master/packages/mksh
 
 The Corresponding Source for all GPL-licensed (and other free-software)
 packages distributed inside these bootstrap archives is available at:
-https://github.com/termux/termux-packages (for the corresponding bootstrap
-release/package versions used at build time).
+https://github.com/termux/termux-packages (for the pinned bootstrap release
+tags listed above).

@@ -100,6 +100,16 @@ class TvAboutScreenTest {
             .performScrollToNode(hasTestTag("tv_about_upstream_issues_link"))
         composeRule.onNodeWithText(context.getString(R.string.tv_settings_about_upstream_issues_title))
             .assertIsDisplayed()
+
+        composeRule.onNodeWithTag("tv_about_list")
+            .performScrollToNode(hasTestTag("tv_about_license_link"))
+        composeRule.onNodeWithText(context.getString(R.string.tv_settings_about_license_title))
+            .assertIsDisplayed()
+
+        composeRule.onNodeWithTag("tv_about_list")
+            .performScrollToNode(hasTestTag("tv_about_notice_link"))
+        composeRule.onNodeWithText(context.getString(R.string.tv_settings_about_notice_title))
+            .assertIsDisplayed()
     }
 
     @Test
