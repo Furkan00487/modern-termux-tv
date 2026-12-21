@@ -12,9 +12,6 @@ import android.util.AttributeSet;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.ScheduledExecutorService;
 
 import java.util.Map;
 import java.util.HashMap;
@@ -221,7 +218,7 @@ public final class ExtraKeysView extends GridLayout {
      * and a swipe up action is done on an extra key. */
     protected PopupWindow mPopupWindow;
 
-    protected ScheduledExecutorService mScheduledExecutor;
+    protected Runnable mRepetitiveKeyRunnable;
     protected Handler mHandler;
     protected SpecialButtonsLongHoldRunnable mSpecialButtonsLongHoldRunnable;
     protected int mLongPressCount;
@@ -682,12 +679,20 @@ public final class ExtraKeysView extends GridLayout {
         mLongPressCount = 0;
         if (mRepetitiveKeys.contains(buttonInfo.getKey())) {
             // Auto repeat key if long pressed until ACTION_UP stops it by calling stopScheduledExecutors.
-            // Currently, only one (last) repeat key can run at a time. Old ones are stopped.
-            mScheduledExecutor = Executors.newSingleThreadScheduledExecutor();
-            mScheduledExecutor.scheduleWithFixedDelay(() -> {
-                mLongPressCount++;
-                onExtraKeyButtonClick(view, buttonInfo, button);
-            }, mLongPressTimeout, mLongPressRepeatDelay, TimeUnit.MILLISECONDS);
+            // Run on the main looper so view clicks and mLongPressCount stay on the UI thread.
+            if (mHandler == null)
+                mHandler = new Handler(Looper.getMainLooper());
+            mRepetitiveKeyRunnable = new Runnable() {
+                @Override
+                public void run() {
+                    mLongPressCount++;
+                    onExtraKeyButtonClick(view, buttonInfo, button);
+                    if (mHandler != null && mRepetitiveKeyRunnable == this) {
+                        mHandler.postDelayed(this, mLongPressRepeatDelay);
+                    }
+                }
+            };
+            mHandler.postDelayed(mRepetitiveKeyRunnable, mLongPressTimeout);
         } else if (isSpecialButton(buttonInfo)) {
             // Lock the key if long pressed by running mSpecialButtonsLongHoldRunnable after
             // waiting for mLongPressTimeout milliseconds. If user does not long press, then the
@@ -703,9 +708,9 @@ public final class ExtraKeysView extends GridLayout {
     }
 
     public void stopScheduledExecutors() {
-        if (mScheduledExecutor != null) {
-            mScheduledExecutor.shutdownNow();
-            mScheduledExecutor = null;
+        if (mRepetitiveKeyRunnable != null && mHandler != null) {
+            mHandler.removeCallbacks(mRepetitiveKeyRunnable);
+            mRepetitiveKeyRunnable = null;
         }
 
         if (mSpecialButtonsLongHoldRunnable != null && mHandler != null) {
