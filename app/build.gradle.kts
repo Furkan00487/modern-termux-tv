@@ -87,10 +87,7 @@ android {
         manifestPlaceholders["TERMUX_WIDGET_APP_NAME"] = "Termux:Widget"
 
         externalNativeBuild {
-            ndkBuild {
-                cFlags.addAll(
-                    listOf("-std=c11", "-Wall", "-Wextra", "-Werror", "-Os", "-fno-stack-protector", "-Wl,--gc-sections"),
-                )
+            cmake {
                 abiFilters.addAll(targetAbis)
             }
         }
@@ -153,8 +150,8 @@ android {
     }
 
     externalNativeBuild {
-        ndkBuild {
-            path = file("src/main/cpp/Android.mk")
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
         }
     }
 
